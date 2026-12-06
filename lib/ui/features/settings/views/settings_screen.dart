@@ -6,16 +6,20 @@ import '../../../../domain/models/baby_profile.dart';
 import '../../../core/theme/nurtur_colors.dart';
 import '../../../core/widgets/mascot_avatar.dart';
 import '../../app_state/app_view_model.dart';
+import '../../sync/view_models/sync_view_model.dart';
+import '../../sync/views/backup_sync_sheet.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
     required this.appViewModel,
     required this.exportService,
+    required this.syncViewModel,
     super.key,
   });
 
   final AppViewModel appViewModel;
   final ExportService exportService;
+  final SyncViewModel syncViewModel;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -380,6 +384,39 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         title: const Text('Mother\'s period tracking'),
                         value: settings.trackPeriods,
                         onChanged: widget.appViewModel.setTrackPeriods,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+
+              // Backup & Partner View (Strictly Opt-In)
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Backup & Partner View',
+                        style: textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Optional cloud backup and true-time partner sync. Zero network calls while disabled.',
+                        style: textTheme.bodySmall,
+                      ),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        key: const Key('settings_backup_sync_button'),
+                        onPressed: () => showBackupSyncSheet(
+                          context: context,
+                          syncViewModel: widget.syncViewModel,
+                          onRestored: widget.appViewModel.initialize,
+                        ),
+                        icon: const Icon(Icons.cloud_sync_rounded),
+                        label: const Text('Configure backup & partner sync'),
                       ),
                     ],
                   ),

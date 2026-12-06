@@ -7,13 +7,16 @@ import 'package:nurtur/data/repositories/album_repository.dart';
 import 'package:nurtur/data/repositories/period_repository.dart';
 import 'package:nurtur/data/repositories/settings_repository.dart';
 import 'package:nurtur/data/repositories/tracking_repository.dart';
+import 'package:nurtur/data/services/cloud_backup_service.dart';
 import 'package:nurtur/data/services/export_service.dart';
 import 'package:nurtur/data/services/local_database_service.dart';
+import 'package:nurtur/data/services/partner_sync_service.dart';
 import 'package:nurtur/data/services/photo_pipeline_service.dart';
 import 'package:nurtur/domain/models/baby_profile.dart';
 import 'package:nurtur/domain/models/tracking_events.dart';
 import 'package:nurtur/ui/features/album/view_models/album_view_model.dart';
 import 'package:nurtur/ui/features/app_state/app_view_model.dart';
+import 'package:nurtur/ui/features/sync/view_models/sync_view_model.dart';
 import 'package:nurtur/ui/features/tracking/view_models/tracking_view_model.dart';
 import 'package:nurtur/ui/features/trends/view_models/trends_view_model.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -29,6 +32,7 @@ void main() {
       late TrackingViewModel trackingViewModel;
       late TrendsViewModel trendsViewModel;
       late AlbumViewModel albumViewModel;
+      late SyncViewModel syncViewModel;
       late ExportService exportService;
       late Directory tempDir;
 
@@ -66,14 +70,24 @@ void main() {
           albumRepository: albumRepo,
           pipelineService: pipeline,
         );
+        syncViewModel = SyncViewModel(
+          databaseService: dbService,
+          backupService: CloudBackupService(
+            databaseService: dbService,
+            exportService: exportService,
+          ),
+          partnerSyncService: PartnerSyncService(databaseService: dbService),
+        );
         await trackingViewModel.refreshAll();
         await trendsViewModel.refresh();
         await albumViewModel.refresh();
+        await syncViewModel.load();
       });
       addTearDown(() async {
         trackingViewModel.dispose();
         trendsViewModel.dispose();
         albumViewModel.dispose();
+        syncViewModel.dispose();
         await tester.runAsync(() async {
           await dbService.close();
           if (tempDir.existsSync()) await tempDir.delete(recursive: true);
@@ -87,6 +101,7 @@ void main() {
           trendsViewModel: trendsViewModel,
           albumViewModel: albumViewModel,
           exportService: exportService,
+          syncViewModel: syncViewModel,
         ),
       );
       await tester.pumpAndSettle();

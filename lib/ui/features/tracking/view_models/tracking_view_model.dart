@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../../../data/repositories/tracking_repository.dart';
+import '../../../../data/services/platform_bridge_service.dart';
 import '../../../../domain/models/tracking_events.dart';
 import '../../app_state/app_view_model.dart';
 
@@ -12,12 +13,14 @@ class TrackingViewModel extends ChangeNotifier {
   TrackingViewModel({
     required this._repository,
     required this._appViewModel,
-  });
+    PlatformBridgeService? platformBridge,
+  })  : _platformBridge = platformBridge ?? PlatformBridgeService();
 
   static const int _pageSize = 25;
 
   final TrackingRepository _repository;
   final AppViewModel _appViewModel;
+  final PlatformBridgeService _platformBridge;
 
   HomeStatusSummary _summary = const HomeStatusSummary();
   HomeStatusSummary get summary => _summary;
@@ -51,9 +54,41 @@ class TrackingViewModel extends ChangeNotifier {
       _todayEvents = await _repository.getTodayEvents();
       await _reloadHistory();
       _syncTicker();
+      await _syncPlatformHooks();
     } finally {
       _isLoading = false;
       notifyListeners();
+    }
+  }
+
+  Future<void> _syncPlatformHooks() async {
+    await _platformBridge.updateWidgetSnapshot(_summary);
+    final activeFeed = _summary.activeFeed;
+    final activeSleep = _summary.activeSleep;
+    if (activeFeed != null && !activeFeed.isPaused) {
+      final sideLabel = activeFeed.activeSide?.label ?? activeFeed.lastSide.label;
+      await _platformBridge.updateLiveTimer(
+        kind: 'feed',
+        title: 'Nursing ($sideLabel)',
+        subtitle: 'Active timer in Nurtur',
+        startedAtUtc: activeFeed.startedAt,
+      );
+      final segStart = activeFeed.openSegment?.startedAt ?? activeFeed.startedAt;
+      await _platformBridge.scheduleFeedAlert(
+        segmentStartedAtUtc: segStart,
+        alertMinutes: _appViewModel.settings.feedAlertMinutes,
+      );
+    } else if (activeSleep != null) {
+      await _platformBridge.cancelFeedAlert();
+      await _platformBridge.updateLiveTimer(
+        kind: 'sleep',
+        title: 'Sleeping',
+        subtitle: 'Active sleep timer in Nurtur',
+        startedAtUtc: activeSleep.startedAt,
+      );
+    } else {
+      await _platformBridge.cancelFeedAlert();
+      await _platformBridge.clearLiveTimer();
     }
   }
 

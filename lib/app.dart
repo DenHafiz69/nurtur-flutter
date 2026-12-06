@@ -6,6 +6,7 @@ import 'ui/core/router/app_router.dart';
 import 'ui/core/theme/nurtur_theme.dart';
 import 'ui/features/album/view_models/album_view_model.dart';
 import 'ui/features/app_state/app_view_model.dart';
+import 'ui/features/sync/view_models/sync_view_model.dart';
 import 'ui/features/tracking/view_models/tracking_view_model.dart';
 import 'ui/features/trends/view_models/trends_view_model.dart';
 
@@ -16,6 +17,7 @@ class NurturApp extends StatefulWidget {
     required this.trendsViewModel,
     required this.albumViewModel,
     required this.exportService,
+    required this.syncViewModel,
     super.key,
   });
 
@@ -24,6 +26,7 @@ class NurturApp extends StatefulWidget {
   final TrendsViewModel trendsViewModel;
   final AlbumViewModel albumViewModel;
   final ExportService exportService;
+  final SyncViewModel syncViewModel;
 
   @override
   State<NurturApp> createState() => _NurturAppState();
@@ -41,6 +44,7 @@ class _NurturAppState extends State<NurturApp> {
       widget.trendsViewModel,
       widget.albumViewModel,
       widget.exportService,
+      widget.syncViewModel,
     );
   }
 

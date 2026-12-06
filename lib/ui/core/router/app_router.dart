@@ -8,6 +8,7 @@ import '../../features/history/views/history_screen.dart';
 import '../../features/home/views/home_screen.dart';
 import '../../features/onboarding/views/onboarding_screen.dart';
 import '../../features/settings/views/settings_screen.dart';
+import '../../features/sync/view_models/sync_view_model.dart';
 import '../../features/tracking/view_models/tracking_view_model.dart';
 import '../../features/trends/view_models/trends_view_model.dart';
 import '../../features/trends/views/trends_screen.dart';
@@ -19,6 +20,7 @@ GoRouter createAppRouter(
   TrendsViewModel trendsViewModel,
   AlbumViewModel albumViewModel,
   ExportService exportService,
+  SyncViewModel syncViewModel,
 ) {
   return GoRouter(
     initialLocation: '/home',
@@ -98,6 +100,7 @@ GoRouter createAppRouter(
                 builder: (context, state) => SettingsScreen(
                   appViewModel: appViewModel,
                   exportService: exportService,
+                  syncViewModel: syncViewModel,
                 ),
               ),
             ],

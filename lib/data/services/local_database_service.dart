@@ -10,7 +10,7 @@ class LocalDatabaseService {
     this._customPath,
   })  : _factory = factory ?? databaseFactory;
 
-  static const int schemaVersion = 1;
+  static const int schemaVersion = 2;
   static const String databaseFileName = 'nurtur.db';
 
   final DatabaseFactory _factory;
@@ -30,6 +30,7 @@ class LocalDatabaseService {
           await db.execute('PRAGMA foreign_keys = ON');
         },
         onCreate: _onCreate,
+        onUpgrade: _onUpgrade,
       ),
     );
     return _database!;
@@ -239,7 +240,35 @@ class LocalDatabaseService {
       'CREATE INDEX idx_album_photos_account_taken ON album_photos (account_id, taken_at DESC)',
     );
 
+    _createSyncOutbox(batch);
+
     await batch.commit(noResult: true);
+  }
+
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      final batch = db.batch();
+      _createSyncOutbox(batch);
+      await batch.commit(noResult: true);
+    }
+  }
+
+  void _createSyncOutbox(Batch batch) {
+    batch.execute('''
+      CREATE TABLE IF NOT EXISTS sync_outbox (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        entity_kind TEXT NOT NULL,
+        entity_id INTEGER NOT NULL,
+        operation TEXT NOT NULL,
+        client_uuid TEXT NOT NULL UNIQUE,
+        payload_json TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        synced_at TEXT
+      )
+    ''');
+    batch.execute(
+      'CREATE INDEX IF NOT EXISTS idx_sync_outbox_pending ON sync_outbox (synced_at, updated_at ASC)',
+    );
   }
 
   Future<void> close() async {
