@@ -720,6 +720,132 @@ a {
   color: var(--ink-muted);
 }
 
+.footer-credit a {
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 3px;
+  transition: color 160ms var(--ease-out), text-decoration-color 160ms var(--ease-out);
+}
+
+.footer-credit a:hover,
+.footer-credit a:focus-visible {
+  color: var(--coral);
+  text-decoration-color: var(--coral);
+}
+
+/* Privacy Policy Page */
+.policy-page {
+  padding: 120px 24px 88px;
+}
+
+.policy-shell {
+  max-width: 780px;
+}
+
+.policy-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--coral);
+  text-decoration: none;
+  margin-bottom: 18px;
+}
+
+.policy-back:hover,
+.policy-back:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.policy-head h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 5vw, 3.25rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+
+.policy-meta {
+  margin-top: 12px;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.policy-summary {
+  margin-top: 32px;
+  padding: 24px 26px;
+  border-radius: var(--radius-md);
+  background-color: var(--surface-soft);
+  border: 1px solid var(--line);
+}
+
+.policy-summary h2 {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.policy-summary p {
+  margin-top: 8px;
+  color: var(--ink-muted);
+}
+
+.policy-article {
+  margin-top: 36px;
+  padding: 32px;
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-stage);
+}
+
+.policy-section + .policy-section {
+  margin-top: 32px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+
+.policy-section h2 {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.policy-section p {
+  margin-top: 10px;
+  color: var(--ink-muted);
+  line-height: 1.65;
+}
+
+.policy-section ul {
+  margin: 12px 0 0;
+  padding-left: 22px;
+  color: var(--ink-muted);
+  line-height: 1.65;
+}
+
+.policy-section li + li {
+  margin-top: 8px;
+}
+
+.policy-section strong,
+.policy-summary strong {
+  color: var(--ink);
+}
+
+.policy-section a {
+  color: var(--coral);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
 .footer-links {
   display: flex;
   align-items: center;
@@ -825,6 +951,14 @@ a {
 
   .section {
     padding: 64px 20px;
+  }
+
+  .policy-page {
+    padding: 100px 20px 64px;
+  }
+
+  .policy-article {
+    padding: 24px 20px;
   }
 }
 

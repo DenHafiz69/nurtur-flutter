@@ -48,15 +48,34 @@
 
   // Scrolled header separation
   function updateHeader() {
+    if (!header) return;
     header.classList.toggle('is-scrolled', window.scrollY > 12);
   }
   window.addEventListener('scroll', updateHeader, { passive: true });
   updateHeader();
 
-  // Day / Night theme toggle
+  // Day / Night theme toggle (persisted across / and /privacy)
+  try {
+    const savedTheme = window.localStorage.getItem('nurtur-theme');
+    if (savedTheme === 'day' || savedTheme === 'night') {
+      html.setAttribute('data-theme', savedTheme);
+      const savedInput = document.querySelector(
+        `input[name="theme"][value="${savedTheme}"]`
+      );
+      if (savedInput) savedInput.checked = true;
+    }
+  } catch (_) {
+    // Ignore storage errors in private browsing contexts
+  }
+
   document.querySelectorAll('input[name="theme"]').forEach((input) => {
     input.addEventListener('change', () => {
       html.setAttribute('data-theme', input.value);
+      try {
+        window.localStorage.setItem('nurtur-theme', input.value);
+      } catch (_) {
+        // Ignore storage errors
+      }
       const stage = document.querySelector('.device-stage');
       pulseElement(stage);
     });
@@ -122,45 +141,59 @@
     tickInterval = setInterval(renderTimer, 1000);
   }
 
-  btnLeft.addEventListener('click', () => startOrSwitch('Left'));
-  btnRight.addEventListener('click', () => startOrSwitch('Right'));
+  if (
+    timerDisplay &&
+    timerSub &&
+    statusText &&
+    statFeed &&
+    btnLeft &&
+    btnRight &&
+    btnStop
+  ) {
+    btnLeft.addEventListener('click', () => startOrSwitch('Left'));
+    btnRight.addEventListener('click', () => startOrSwitch('Right'));
 
-  btnStop.addEventListener('click', () => {
-    clearInterval(tickInterval);
-    const nextSide = activeSide === 'Left' ? 'Right' : 'Left';
-    activeSide = null;
-    startedAt = null;
-    elapsedBefore = 0;
-    btnLeft.classList.remove('is-active');
-    btnRight.classList.remove('is-active');
-    btnStop.hidden = true;
-    timerDisplay.textContent = '00:00';
-    timerSub.textContent = `Saved locally. Start on ${nextSide} next.`;
-    statusText.textContent = `Ready on ${nextSide} next`;
-    statFeed.textContent = 'Just now';
-    pulseElement(statFeed.closest('.status-tile'));
-    showToast('Feed logged locally in SQLite.');
-  });
+    btnStop.addEventListener('click', () => {
+      clearInterval(tickInterval);
+      const nextSide = activeSide === 'Left' ? 'Right' : 'Left';
+      activeSide = null;
+      startedAt = null;
+      elapsedBefore = 0;
+      btnLeft.classList.remove('is-active');
+      btnRight.classList.remove('is-active');
+      btnStop.hidden = true;
+      timerDisplay.textContent = '00:00';
+      timerSub.textContent = `Saved locally. Start on ${nextSide} next.`;
+      statusText.textContent = `Ready on ${nextSide} next`;
+      statFeed.textContent = 'Just now';
+      pulseElement(statFeed.closest('.status-tile'));
+      showToast('Feed logged locally in SQLite.');
+    });
+  }
 
   // Quick diaper preview
-  document.querySelectorAll('[data-diaper]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const kind = btn.getAttribute('data-diaper');
-      statDiaper.textContent = `${kind}, just now`;
-      pulseElement(statDiaper.closest('.status-tile'));
-      showToast(`${kind} diaper logged. Undo available for 8 seconds in the app.`);
+  if (statDiaper) {
+    document.querySelectorAll('[data-diaper]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const kind = btn.getAttribute('data-diaper');
+        statDiaper.textContent = `${kind}, just now`;
+        pulseElement(statDiaper.closest('.status-tile'));
+        showToast(`${kind} diaper logged. Undo available for 8 seconds in the app.`);
+      });
     });
-  });
+  }
 
   // Quick sleep toggle
-  btnSleep.addEventListener('click', () => {
-    isSleeping = !isSleeping;
-    btnSleep.classList.toggle('is-active', isSleeping);
-    btnSleep.textContent = isSleeping ? 'Wake up' : 'Start sleep';
-    statSleep.textContent = isSleeping ? 'Sleeping now' : 'Just woke up';
-    pulseElement(statSleep.closest('.status-tile'));
-    showToast(isSleeping ? 'Sleep timer started.' : 'Sleep session saved locally.');
-  });
+  if (btnSleep && statSleep) {
+    btnSleep.addEventListener('click', () => {
+      isSleeping = !isSleeping;
+      btnSleep.classList.toggle('is-active', isSleeping);
+      btnSleep.textContent = isSleeping ? 'Wake up' : 'Start sleep';
+      statSleep.textContent = isSleeping ? 'Sleeping now' : 'Just woke up';
+      pulseElement(statSleep.closest('.status-tile'));
+      showToast(isSleeping ? 'Sleep timer started.' : 'Sleep session saved locally.');
+    });
+  }
 
   // Mascot switcher in preview card (Pip / Miko)
   const btnMascot = document.getElementById('btn-mascot');
@@ -200,18 +233,20 @@
     pump: 'Replaces the nursing timer with quick bottle volume presets and pumping duration or output logging.',
   };
   const modeOutput = document.getElementById('mode-description');
-  document.querySelectorAll('input[name="feeding-mode"]').forEach((input) => {
-    input.addEventListener('change', () => {
-      modeOutput.textContent = modeDescriptions[input.value];
-      if (hasGsap && !prefersReducedMotion) {
-        window.gsap.fromTo(
-          modeOutput,
-          { y: 6, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.24, ease: 'power2.out' }
-        );
-      }
+  if (modeOutput) {
+    document.querySelectorAll('input[name="feeding-mode"]').forEach((input) => {
+      input.addEventListener('change', () => {
+        modeOutput.textContent = modeDescriptions[input.value];
+        if (hasGsap && !prefersReducedMotion) {
+          window.gsap.fromTo(
+            modeOutput,
+            { y: 6, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.24, ease: 'power2.out' }
+          );
+        }
+      });
     });
-  });
+  }
 
   // ---------------------------------------------------------------------------
   // GSAP + ScrollTrigger Motion Choreography (honors prefers-reduced-motion)
