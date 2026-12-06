@@ -163,4 +163,22 @@ void main() {
     expect(restored.length, 1);
     expect(restored.first.id, bottle.id);
   });
+
+  test('enforces mutual exclusion between active sleep and active nursing',
+      () async {
+    await repo.startSleep();
+    await expectLater(
+      repo.startFeed(FeedSide.left),
+      throwsA(isA<TrackingValidationException>()),
+    );
+    fakeNow = fakeNow.add(const Duration(minutes: 10));
+    await repo.stopSleep();
+
+    await repo.startFeed(FeedSide.left);
+    await expectLater(
+      repo.startSleep(),
+      throwsA(isA<TrackingValidationException>()),
+    );
+    await repo.stopFeed();
+  });
 }

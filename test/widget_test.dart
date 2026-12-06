@@ -131,6 +131,21 @@ void main() {
       await tester.tapAt(const Offset(10, 10));
       await tester.pumpAndSettle();
 
+      // Start sleep -> Quick Log should ONLY show SLEEPING card (no Breastfeed/Diaper)
+      await tester.runAsync(trackingViewModel.toggleSleep);
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('quick_log_fab')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byKey(const Key('quick_log_active_sleep_card')), findsOneWidget);
+      expect(find.byKey(const Key('quick_log_wake_up_button')), findsOneWidget);
+      expect(find.byKey(const Key('quick_log_left')), findsNothing);
+      expect(find.byKey(const Key('quick_log_wet')), findsNothing);
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.runAsync(trackingViewModel.toggleSleep);
+      await tester.pumpAndSettle();
+
       // Complete a short Nursing session via ViewModel
       await tester.runAsync(() async {
         await trackingViewModel.startFeed(FeedSide.left);

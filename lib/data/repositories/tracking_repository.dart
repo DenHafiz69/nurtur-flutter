@@ -48,6 +48,12 @@ class TrackingRepository {
         'A nursing session is already active.',
       );
     }
+    final activeSleep = await getActiveSleep();
+    if (activeSleep != null) {
+      throw const TrackingValidationException(
+        'Wake baby up before starting a nursing session.',
+      );
+    }
 
     final nowIso = TrackingFormatters.toUtcIso(_nowUtc());
     return db.transaction((txn) async {
@@ -397,6 +403,12 @@ class TrackingRepository {
     if (existing != null) {
       throw const TrackingValidationException(
         'A sleep session is already active.',
+      );
+    }
+    final activeFeed = await getActiveFeed();
+    if (activeFeed != null) {
+      throw const TrackingValidationException(
+        'Finish the active nursing session before starting sleep.',
       );
     }
     final nowUtc = _nowUtc();
