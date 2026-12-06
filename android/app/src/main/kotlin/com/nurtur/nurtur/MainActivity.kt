@@ -222,6 +222,18 @@ class MainActivity : FlutterActivity() {
 
     private fun postChronometerNotification(title: String, subtitle: String, startedAtMs: Long) {
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val launchIntent = packageManager.getLaunchIntentForPackage(packageName)
+            ?: Intent(this, MainActivity::class.java)
+        launchIntent.addFlags(
+            Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP,
+        )
+        val contentPendingIntent = PendingIntent.getActivity(
+            this,
+            TIMER_NOTIFICATION_ID,
+            launchIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             Notification.Builder(this, TIMER_CHANNEL_ID)
         } else {
@@ -229,13 +241,15 @@ class MainActivity : FlutterActivity() {
             Notification.Builder(this)
         }
         builder
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_stat_nurtur)
+            .setColor(0xFFB94A3F.toInt())
             .setContentTitle(title)
             .setContentText(subtitle)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setWhen(startedAtMs)
             .setUsesChronometer(true)
+            .setContentIntent(contentPendingIntent)
         try {
             nm.notify(TIMER_NOTIFICATION_ID, builder.build())
         } catch (_: SecurityException) {

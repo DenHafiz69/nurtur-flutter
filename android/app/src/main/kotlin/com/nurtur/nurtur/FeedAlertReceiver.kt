@@ -84,7 +84,8 @@ class FeedAlertReceiver : BroadcastReceiver() {
             }
 
             builder
-                .setSmallIcon(R.mipmap.ic_launcher)
+                .setSmallIcon(R.drawable.ic_stat_nurtur)
+                .setColor(0xFFB94A3F.toInt())
                 .setContentTitle("Time to switch sides")
                 .setContentText("You've nursed on $side for $minutes min. Switch to $nextSide when ready.")
                 .setCategory(Notification.CATEGORY_ALARM)

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Left sprout leaf -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,9.5 C12,6.2 9.2,3.8 5.2,4.2 C5.6,8.0 8.2,10.2 12,9.5 Z" />
+    <!-- Right sprout leaf -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,9.5 C12,6.2 14.8,3.8 18.8,4.2 C18.4,8.0 15.8,10.2 12,9.5 Z" />
+    <!-- Sprout stem -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M11.1,8.8 L12.9,8.8 L12.9,12.2 L11.1,12.2 Z" />
+    <!-- Pip rounded sprout body -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,11.5 C8.5,11.5 6,13.9 6,17 C6,19.9 8.5,22 12,22 C15.5,22 18,19.9 18,17 C18,13.9 15.5,11.5 12,11.5 Z" />
+</vector>
