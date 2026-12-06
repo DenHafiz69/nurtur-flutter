@@ -18,12 +18,21 @@ class ChangelogRelease {
 /// Single in-app source of truth for Nurtur's version & bundled release notes.
 /// Keep in sync with `pubspec.yaml` and `CHANGELOG.md`.
 abstract final class AppChangelog {
-  static const String currentVersion = '0.1.1';
-  static const int buildNumber = 2;
+  static const String currentVersion = '0.1.2';
+  static const int buildNumber = 3;
 
   static String get displayVersion => 'v$currentVersion';
 
   static const List<ChangelogRelease> releases = [
+    ChangelogRelease(
+      version: '0.1.2',
+      date: '2026-12-06',
+      title: 'Screen-off feed side alerts',
+      highlights: [
+        'Fixed Feed side alerts using Android AlarmManager + high-priority notifications so alerts chime and vibrate even with the screen off.',
+        'Automatically recalculated remaining alert time on pause/resume, side switch, and Settings updates, with a 1-tap permission prompt for Android 13+/14+.',
+      ],
+    ),
     ChangelogRelease(
       version: '0.1.1',
       date: '2026-12-06',
