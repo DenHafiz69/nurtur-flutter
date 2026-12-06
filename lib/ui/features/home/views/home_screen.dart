@@ -9,7 +9,6 @@ import '../../../core/widgets/mascot_avatar.dart';
 import '../../app_state/app_view_model.dart';
 import '../../quick_log/views/event_form_sheet.dart';
 import '../../tracking/view_models/tracking_view_model.dart';
-import '../../tracking/widgets/timeline_event_tile.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
@@ -21,50 +20,58 @@ class HomeScreen extends StatelessWidget {
   final AppViewModel appViewModel;
   final TrackingViewModel trackingViewModel;
 
-  Future<void> _quickLogDiaper(BuildContext context, DiaperKind kind) async {
-    HapticFeedback.lightImpact();
-    await trackingViewModel.logDiaper(kind: kind);
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context)
-      ..clearSnackBars()
-      ..showSnackBar(SnackBar(content: Text('${kind.label} diaper logged')));
+  String _greeting(DateTime now) {
+    if (now.hour < 12) return 'Good morning';
+    if (now.hour < 17) return 'Good afternoon';
+    return 'Good evening';
   }
 
-  Future<void> _quickLogBottle(BuildContext context, int amountMl) async {
-    HapticFeedback.lightImpact();
-    await trackingViewModel.logBottle(
-      milkType: MilkType.breastMilk,
-      amountMl: amountMl,
-    );
-    if (!context.mounted) return;
-    final label = TrackingFormatters.formatVolume(
-      amountMl,
-      appViewModel.settings.volumeUnit,
-    );
-    ScaffoldMessenger.of(context)
-      ..clearSnackBars()
-      ..showSnackBar(SnackBar(content: Text('Bottle ($label) logged')));
+  String _formatFullDate(DateTime now) {
+    const weekdays = [
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday',
+    ];
+    const months = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ];
+    return '${weekdays[now.weekday - 1]}, ${months[now.month - 1]} ${now.day}';
   }
 
-  Future<void> _toggleSleep(BuildContext context) async {
+  String _format12Hour(DateTime utcTime) {
+    final local = utcTime.toLocal();
+    final hour12 = local.hour % 12 == 0 ? 12 : local.hour % 12;
+    final mm = local.minute.toString().padLeft(2, '0');
+    final suffix = local.hour >= 12 ? 'PM' : 'AM';
+    return '$hour12:$mm $suffix';
+  }
+
+  Future<void> _deleteEvent(BuildContext context, TimelineEvent event) async {
     HapticFeedback.lightImpact();
-    final wasSleeping = trackingViewModel.summary.activeSleep != null;
-    try {
-      await trackingViewModel.toggleSleep();
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context)
-        ..clearSnackBars()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(wasSleeping ? 'Sleep saved' : 'Sleep timer started'),
-          ),
-        );
-    } on TrackingValidationException catch (e) {
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context)
-        ..clearSnackBars()
-        ..showSnackBar(SnackBar(content: Text(e.message)));
-    }
+    await trackingViewModel.softDelete(event.kind, event.id);
+    if (!context.mounted) return;
+    showUndoDeleteSnackBar(
+      context: context,
+      trackingViewModel: trackingViewModel,
+      kind: event.kind,
+      id: event.id,
+      label: event.kind.label,
+    );
   }
 
   @override
@@ -80,42 +87,78 @@ class HomeScreen extends StatelessWidget {
         final summary = trackingViewModel.summary;
         final todayEvents = trackingViewModel.todayEvents;
         final isNight = Theme.of(context).brightness == Brightness.dark;
+        final now = DateTime.now();
 
-        final showNursing = settings.feedingMode != FeedingMode.exclusivePump;
-        final showBottlesAndPump = settings.feedingMode != FeedingMode.direct;
+        // Today's summary stats
+        var feedCount = 0;
+        var leftTotal = Duration.zero;
+        var rightTotal = Duration.zero;
+        var diaperCount = 0;
+        for (final e in todayEvents) {
+          if (e.kind == EventKind.feed && e.feed != null) {
+            feedCount++;
+            leftTotal += e.feed!.durationForSide(FeedSide.left);
+            rightTotal += e.feed!.durationForSide(FeedSide.right);
+          } else if (e.kind == EventKind.diaper) {
+            diaperCount++;
+          }
+        }
+        final totalNursing = leftTotal + rightTotal;
+        final sleepTotal = summary.todaySleepSplit.total;
+
+        // Last feed pill copy
+        final lastFeed = summary.lastCompletedFeed;
+        final activeFeed = summary.activeFeed;
+        final lastPillText = activeFeed != null
+            ? 'Active: ${activeFeed.activeSide?.label ?? activeFeed.lastSide.label} · ${TrackingFormatters.formatTimer(activeFeed.totalDuration())}'
+            : (lastFeed?.endedAt != null
+                ? 'Last: ${lastFeed!.lastSide.label} · ${TrackingFormatters.formatTimeAgo(lastFeed.endedAt!)}'
+                : 'Tap + to log your first feed');
+
+        final ageText = profile?.formattedAge(now) ?? '';
+        final genderText = profile?.gender.label ?? '';
+        final subtitleParts = <String>[
+          if (ageText.isNotEmpty) '$ageText old',
+          if (genderText.isNotEmpty) genderText,
+        ];
 
         return SafeArea(
           child: RefreshIndicator(
             onRefresh: trackingViewModel.refreshAll,
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 96),
               children: [
                 // 1. Header
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     MascotAvatar(
                       mascot: profile?.mascot ?? MascotKind.pip,
-                      size: 56,
+                      size: 52,
                       borderRadius: 18,
                     ),
-                    const SizedBox(width: 14),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
+                            _greeting(now),
+                            style: textTheme.bodySmall,
+                          ),
+                          Text(
                             profile?.name ?? 'Baby',
                             style: textTheme.headlineMedium,
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            profile?.formattedAge() ?? '',
-                            style: textTheme.bodySmall,
-                          ),
+                          if (subtitleParts.isNotEmpty)
+                            Text(
+                              subtitleParts.join(' · '),
+                              style: textTheme.bodySmall,
+                            ),
                         ],
                       ),
                     ),
-                    IconButton.filledTonal(
+                    IconButton(
                       key: const Key('home_theme_toggle'),
                       onPressed: appViewModel.toggleDayNight,
                       tooltip: isNight
@@ -126,29 +169,53 @@ class HomeScreen extends StatelessWidget {
                         foregroundColor: colors.ink,
                         side: BorderSide(color: colors.line),
                         minimumSize: const Size(48, 48),
+                        shape: const CircleBorder(),
                       ),
                       icon: Icon(
                         isNight
-                            ? Icons.wb_sunny_rounded
-                            : Icons.dark_mode_rounded,
+                            ? Icons.wb_sunny_outlined
+                            : Icons.wb_sunny_rounded,
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 12),
 
-                // 2. Status Strip (3 cards)
-                _StatusStrip(summary: summary),
-                const SizedBox(height: 16),
+                // 2. Last Feed Pill
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colors.peach,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      lastPillText,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colors.ink,
+                        fontWeight: FontWeight.w700,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
 
-                // 3. Primary Nursing Timer Card (direct & hybrid modes)
-                if (showNursing) ...[
-                  _NursingTimerCard(
-                    summary: summary,
-                    onStart: (side) {
-                      HapticFeedback.lightImpact();
-                      trackingViewModel.startFeed(side);
-                    },
+                // 3. Tall 3-Card Status Strip (NURSING, DIAPER, SLEEP)
+                _TallStatusStrip(
+                  summary: summary,
+                  format12Hour: _format12Hour,
+                ),
+
+                // Active timer control banner ONLY while nursing or sleep is running
+                if (summary.activeFeed != null) ...[
+                  const SizedBox(height: 14),
+                  _ActiveFeedBanner(
+                    feed: summary.activeFeed!,
                     onSwitch: () {
                       HapticFeedback.lightImpact();
                       trackingViewModel.switchFeedSide();
@@ -164,214 +231,166 @@ class HomeScreen extends StatelessWidget {
                       ScaffoldMessenger.of(context)
                         ..clearSnackBars()
                         ..showSnackBar(
-                          const SnackBar(content: Text('Nursing session saved')),
+                          const SnackBar(
+                            content: Text('Nursing session saved'),
+                          ),
                         );
                     },
                   ),
-                  const SizedBox(height: 16),
+                ],
+                if (summary.activeSleep != null) ...[
+                  const SizedBox(height: 14),
+                  _ActiveSleepBanner(
+                    sleep: summary.activeSleep!,
+                    onWakeUp: () async {
+                      HapticFeedback.mediumImpact();
+                      await trackingViewModel.toggleSleep();
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context)
+                        ..clearSnackBars()
+                        ..showSnackBar(
+                          const SnackBar(content: Text('Sleep session saved')),
+                        );
+                    },
+                  ),
                 ],
 
-                // 4. Quick Log Rows (Diapers + Sleep + Adaptive Intake)
+                const SizedBox(height: 22),
+
+                // 4. Today Header + Date
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text('Today', style: textTheme.titleLarge),
+                    const Spacer(),
+                    Text(
+                      _formatFullDate(now),
+                      style: textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+
+                // 5. Breastfeed Summary Card
                 Card(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(22),
+                    side: BorderSide(color: colors.line),
+                  ),
                   child: Padding(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(18),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
                           children: [
-                            Text('Diapers', style: textTheme.titleMedium),
-                            const Spacer(),
-                            IconButton(
-                              tooltip: 'Diaper details',
-                              onPressed: () => showEventFormSheet(
-                                context: context,
-                                kind: EventKind.diaper,
-                                trackingViewModel: trackingViewModel,
-                                appViewModel: appViewModel,
+                            Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                color: colors.peach,
+                                shape: BoxShape.circle,
                               ),
-                              icon: Icon(
-                                Icons.edit_note_rounded,
-                                color: colors.inkSoft,
+                              child: Icon(
+                                Icons.water_drop_outlined,
+                                color: colors.coral,
+                                size: 20,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Text('Breastfeed', style: textTheme.titleLarge),
+                            const SizedBox(width: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 9,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: colors.butter,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: Text(
+                                '$feedCount',
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: colors.ink,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 16),
                         Row(
                           children: [
                             Expanded(
-                              child: _QuickChipButton(
-                                key: const Key('quick_diaper_wet'),
-                                label: 'Wet',
-                                tint: colors.sky,
-                                onTap: () =>
-                                    _quickLogDiaper(context, DiaperKind.wet),
+                              child: _MetricColumn(
+                                label: 'TOTAL',
+                                value: TrackingFormatters.formatCompactDuration(
+                                  totalNursing,
+                                ),
                               ),
                             ),
-                            const SizedBox(width: 8),
                             Expanded(
-                              child: _QuickChipButton(
-                                key: const Key('quick_diaper_dirty'),
-                                label: 'Dirty',
-                                tint: colors.butter,
-                                onTap: () =>
-                                    _quickLogDiaper(context, DiaperKind.dirty),
+                              child: _MetricColumn(
+                                label: 'LEFT',
+                                value: TrackingFormatters.formatCompactDuration(
+                                  leftTotal,
+                                ),
                               ),
                             ),
-                            const SizedBox(width: 8),
                             Expanded(
-                              child: _QuickChipButton(
-                                key: const Key('quick_diaper_both'),
-                                label: 'Both',
-                                tint: colors.peach,
-                                onTap: () =>
-                                    _quickLogDiaper(context, DiaperKind.both),
+                              child: _MetricColumn(
+                                label: 'RIGHT',
+                                value: TrackingFormatters.formatCompactDuration(
+                                  rightTotal,
+                                ),
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 14),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: FilledButton.tonalIcon(
-                                key: const Key('quick_sleep_toggle'),
-                                onPressed: () => _toggleSleep(context),
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: summary.activeSleep != null
-                                      ? colors.coral
-                                      : colors.lilac,
-                                  foregroundColor: summary.activeSleep != null
-                                      ? colors.onCoral
-                                      : colors.ink,
-                                  minimumSize: const Size(48, 48),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(14),
-                                  ),
-                                ),
-                                icon: Icon(
-                                  summary.activeSleep != null
-                                      ? Icons.wb_sunny_rounded
-                                      : Icons.bedtime_rounded,
-                                  size: 20,
-                                ),
-                                label: Text(
-                                  summary.activeSleep != null
-                                      ? 'Wake up (${TrackingFormatters.formatTimer(summary.activeSleep!.elapsedAt())})'
-                                      : 'Start sleep',
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            IconButton.outlined(
-                              tooltip: 'Log past sleep',
-                              onPressed: () => showEventFormSheet(
-                                context: context,
-                                kind: EventKind.sleep,
-                                trackingViewModel: trackingViewModel,
-                                appViewModel: appViewModel,
-                              ),
-                              style: IconButton.styleFrom(
-                                minimumSize: const Size(48, 48),
-                                side: BorderSide(color: colors.line),
-                              ),
-                              icon: const Icon(Icons.edit_calendar_rounded),
-                            ),
-                          ],
-                        ),
-                        if (showBottlesAndPump) ...[
-                          const SizedBox(height: 14),
-                          Text('Bottle & Pump', style: textTheme.titleMedium),
-                          const SizedBox(height: 8),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              for (final ml in settings.volumeUnit ==
-                                      VolumeUnit.oz
-                                  ? const [59, 89, 118]
-                                  : const [60, 90, 120])
-                                _QuickChipButton(
-                                  label: settings.volumeUnit == VolumeUnit.oz
-                                      ? '${(ml / TrackingFormatters.mlPerOz).round()} oz'
-                                      : '$ml ml',
-                                  tint: colors.sky,
-                                  onTap: () => _quickLogBottle(context, ml),
-                                ),
-                              _QuickChipButton(
-                                label: 'Custom bottle',
-                                tint: colors.surfaceSoft,
-                                onTap: () => showEventFormSheet(
-                                  context: context,
-                                  kind: EventKind.bottle,
-                                  trackingViewModel: trackingViewModel,
-                                  appViewModel: appViewModel,
-                                ),
-                              ),
-                              _QuickChipButton(
-                                label: 'Pump',
-                                tint: colors.lilac,
-                                onTap: () => showEventFormSheet(
-                                  context: context,
-                                  kind: EventKind.pump,
-                                  trackingViewModel: trackingViewModel,
-                                  appViewModel: appViewModel,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                        if (settings.trackSolids) ...[
-                          const SizedBox(height: 12),
-                          SizedBox(
-                            width: double.infinity,
-                            child: _QuickChipButton(
-                              label: 'Log solids',
-                              tint: colors.sage,
-                              onTap: () => showEventFormSheet(
-                                context: context,
-                                kind: EventKind.solid,
-                                trackingViewModel: trackingViewModel,
-                                appViewModel: appViewModel,
-                              ),
-                            ),
-                          ),
-                        ],
                       ],
                     ),
                   ),
                 ),
-                const SizedBox(height: 20),
-
-                // 5. Today's Timeline Preview
-                Text('Today', style: textTheme.titleLarge),
                 const SizedBox(height: 10),
+
+                // Subtle daily recap line
+                Text(
+                  '${diaperCount == 1 ? '1 diaper' : '$diaperCount diapers'} · '
+                  '${TrackingFormatters.formatCompactDuration(sleepTotal)} sleep',
+                  style: textTheme.bodySmall,
+                ),
+                const SizedBox(height: 14),
+
+                // 6. Today's Event Cards with inline Edit & Delete
                 if (todayEvents.isEmpty)
                   Card(
                     child: Padding(
                       padding: const EdgeInsets.all(18),
                       child: Text(
-                        'No events logged today yet. Tap Left, Right, or a quick action above to start.',
+                        'No entries logged today yet. Tap the + button below to start a timer or log instantly.',
                         style: textTheme.bodyMedium,
                       ),
                     ),
                   )
                 else
-                  for (final event in todayEvents.take(8)) ...[
-                    TimelineEventTile(
+                  for (final event in todayEvents) ...[
+                    _HomeEventCard(
                       event: event,
                       volumeUnit: settings.volumeUnit,
                       growthUnit: settings.growthUnit,
-                      onTap: () => showEventFormSheet(
+                      format12Hour: _format12Hour,
+                      onEdit: () => showEventFormSheet(
                         context: context,
                         kind: event.kind,
                         trackingViewModel: trackingViewModel,
                         appViewModel: appViewModel,
                         editing: event,
                       ),
+                      onDelete: () => _deleteEvent(context, event),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 10),
                   ],
               ],
             ),
@@ -382,127 +401,103 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-class _StatusStrip extends StatelessWidget {
-  const _StatusStrip({required this.summary});
+class _TallStatusStrip extends StatelessWidget {
+  const _TallStatusStrip({
+    required this.summary,
+    required this.format12Hour,
+  });
 
   final HomeStatusSummary summary;
+  final String Function(DateTime) format12Hour;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.nurturColors;
+
     final activeFeed = summary.activeFeed;
     final lastFeed = summary.lastCompletedFeed;
-    final feedValue = activeFeed != null
+    final nursingMain = activeFeed != null
         ? TrackingFormatters.formatTimer(activeFeed.totalDuration())
         : (lastFeed?.endedAt != null
             ? TrackingFormatters.formatTimeAgo(lastFeed!.endedAt!)
             : 'None yet');
-    final feedSub = activeFeed != null
-        ? (activeFeed.isPaused
-            ? 'Paused'
-            : '${activeFeed.activeSide?.label ?? activeFeed.lastSide.label} side')
-        : 'Start ${summary.recommendedNextSide.label}';
+    final nursingSub = activeFeed != null
+        ? '${activeFeed.activeSide?.label ?? activeFeed.lastSide.label} side'
+        : (lastFeed != null
+            ? '${lastFeed.lastSide.label} side'
+            : 'Next: ${summary.recommendedNextSide.label}');
 
-    final wetStr = summary.lastWetDiaper != null
-        ? TrackingFormatters.formatTimeAgo(summary.lastWetDiaper!.loggedAt)
-        : '—';
-    final dirtyStr = summary.lastDirtyDiaper != null
-        ? TrackingFormatters.formatTimeAgo(summary.lastDirtyDiaper!.loggedAt)
-        : '—';
+    final wet = summary.lastWetDiaper;
+    final dirty = summary.lastDirtyDiaper;
+    final latestDiaper = (wet != null && dirty != null)
+        ? (wet.loggedAt.isAfter(dirty.loggedAt) ? wet : dirty)
+        : (wet ?? dirty);
+    final diaperMain = latestDiaper != null
+        ? TrackingFormatters.formatTimeAgo(latestDiaper.loggedAt)
+        : 'None yet';
+    final diaperLine1 = latestDiaper?.kind.label ?? 'Ready';
+    final diaperLine2 = dirty != null && latestDiaper != dirty
+        ? 'Dirty · ${TrackingFormatters.formatTimeAgo(dirty.loggedAt)}'
+        : (wet != null && latestDiaper != wet
+            ? 'Wet · ${TrackingFormatters.formatTimeAgo(wet.loggedAt)}'
+            : '');
 
     final activeSleep = summary.activeSleep;
     final lastSleep = summary.lastCompletedSleep;
-    final sleepValue = activeSleep != null
+    final sleepMain = activeSleep != null
         ? TrackingFormatters.formatTimer(activeSleep.elapsedAt())
         : (lastSleep?.endedAt != null
             ? TrackingFormatters.formatCompactDuration(
                 DateTime.now().toUtc().difference(lastSleep!.endedAt!),
               )
             : 'Awake');
-    final split = summary.todaySleepSplit;
-    final sleepSub = activeSleep != null
-        ? 'Sleeping'
-        : (split.total > Duration.zero
-            ? 'Today ${TrackingFormatters.formatCompactDuration(split.total)}'
-            : 'Wake window');
+    final sleepLine1 = activeSleep != null ? 'Sleeping' : 'Awake';
+    final sleepLine2 = activeSleep != null
+        ? 'since ${format12Hour(activeSleep.startedAt)}'
+        : (lastSleep?.endedAt != null
+            ? 'since ${format12Hour(lastSleep!.endedAt!)}'
+            : '');
 
-    return Row(
-      children: [
-        Expanded(
-          child: _StatusCard(
-            label: 'Feed',
-            value: feedValue,
-            sub: feedSub,
-            tint: colors.peach,
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _StatusCard(
-            label: 'Diaper',
-            value: 'W: $wetStr',
-            sub: 'D: $dirtyStr',
-            tint: colors.butter,
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _StatusCard(
-            label: 'Sleep',
-            value: sleepValue,
-            sub: sleepSub,
-            tint: colors.lilac,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _StatusCard extends StatelessWidget {
-  const _StatusCard({
-    required this.label,
-    required this.value,
-    required this.sub,
-    required this.tint,
-  });
-
-  final String label;
-  final String value;
-  final String sub;
-  final Color tint;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.nurturColors;
-    final textTheme = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-      decoration: BoxDecoration(
-        color: tint,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: colors.line),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(label, style: textTheme.bodySmall),
-          const SizedBox(height: 3),
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: textTheme.titleMedium?.copyWith(
-              fontSize: 15,
-              fontFeatures: const [FontFeature.tabularFigures()],
+          Expanded(
+            child: _TallCard(
+              tint: colors.peach,
+              icon: Icons.water_drop_outlined,
+              iconColor: colors.coral,
+              category: 'NURSING',
+              headline: nursingMain,
+              line1: nursingSub,
+              line2: '',
             ),
           ),
-          const SizedBox(height: 2),
-          Text(
-            sub,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: textTheme.bodySmall?.copyWith(fontSize: 12),
+          const SizedBox(width: 10),
+          Expanded(
+            child: _TallCard(
+              tint: colors.butter,
+              icon: Icons.baby_changing_station_rounded,
+              iconColor: colors.ink,
+              category: 'DIAPER',
+              headline: diaperMain,
+              line1: diaperLine1,
+              line2: diaperLine2,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: _TallCard(
+              tint: activeSleep != null ? colors.lilac : colors.sage,
+              icon: activeSleep != null
+                  ? Icons.bedtime_outlined
+                  : Icons.wb_sunny_outlined,
+              iconColor: colors.ink,
+              category: 'SLEEP',
+              headline: sleepMain,
+              line1: sleepLine1,
+              line2: sleepLine2,
+            ),
           ),
         ],
       ),
@@ -510,17 +505,104 @@ class _StatusCard extends StatelessWidget {
   }
 }
 
-class _NursingTimerCard extends StatelessWidget {
-  const _NursingTimerCard({
-    required this.summary,
-    required this.onStart,
+class _TallCard extends StatelessWidget {
+  const _TallCard({
+    required this.tint,
+    required this.icon,
+    required this.iconColor,
+    required this.category,
+    required this.headline,
+    required this.line1,
+    required this.line2,
+  });
+
+  final Color tint;
+  final IconData icon;
+  final Color iconColor;
+  final String category;
+  final String headline;
+  final String line1;
+  final String line2;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.nurturColors;
+    final textTheme = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: tint,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: colors.line.withValues(alpha: 0.7)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 30,
+            height: 30,
+            decoration: BoxDecoration(
+              color: colors.surface,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, size: 16, color: iconColor),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            category,
+            style: textTheme.bodySmall?.copyWith(
+              fontSize: 10,
+              letterSpacing: 0.5,
+              color: colors.inkSoftStrong,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            headline,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: textTheme.titleMedium?.copyWith(
+              fontSize: 15,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            line1,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: textTheme.bodySmall?.copyWith(
+              fontSize: 12,
+              color: colors.inkSoftStrong,
+            ),
+          ),
+          if (line2.isNotEmpty) ...[
+            const SizedBox(height: 2),
+            Text(
+              line2,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.bodySmall?.copyWith(
+                fontSize: 11,
+                color: colors.inkSoft,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _ActiveFeedBanner extends StatelessWidget {
+  const _ActiveFeedBanner({
+    required this.feed,
     required this.onSwitch,
     required this.onPauseResume,
     required this.onStop,
   });
 
-  final HomeStatusSummary summary;
-  final ValueChanged<FeedSide> onStart;
+  final FeedRecord feed;
   final VoidCallback onSwitch;
   final VoidCallback onPauseResume;
   final VoidCallback onStop;
@@ -529,178 +611,341 @@ class _NursingTimerCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.nurturColors;
     final textTheme = Theme.of(context).textTheme;
-    final active = summary.activeFeed;
-
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: active == null
-            ? Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      Text('Nursing timer', style: textTheme.titleLarge),
-                      const Spacer(),
-                      Text(
-                        'Start on ${summary.recommendedNextSide.label} next',
-                        style: textTheme.bodySmall,
-                      ),
-                    ],
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Text(
+                  feed.isPaused
+                      ? 'Nursing paused'
+                      : 'Nursing · ${feed.activeSide?.label ?? feed.lastSide.label}',
+                  style: textTheme.titleMedium,
+                ),
+                const Spacer(),
+                Text(
+                  TrackingFormatters.formatTimer(feed.totalDuration()),
+                  style: textTheme.titleLarge?.copyWith(
+                    color: colors.timer,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
-                  const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _SideStartButton(
-                          key: const Key('nursing_start_left'),
-                          side: FeedSide.left,
-                          recommended:
-                              summary.recommendedNextSide == FeedSide.left,
-                          onTap: () => onStart(FeedSide.left),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _SideStartButton(
-                          key: const Key('nursing_start_right'),
-                          side: FeedSide.right,
-                          recommended:
-                              summary.recommendedNextSide == FeedSide.right,
-                          onTap: () => onStart(FeedSide.right),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              )
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      Text(
-                        active.isPaused
-                            ? 'Nursing paused'
-                            : 'Nursing · ${active.activeSide?.label ?? active.lastSide.label}',
-                        style: textTheme.titleMedium,
-                      ),
-                      const Spacer(),
-                      Text(
-                        'L ${TrackingFormatters.formatTimer(active.durationForSide(FeedSide.left))} · '
-                        'R ${TrackingFormatters.formatTimer(active.durationForSide(FeedSide.right))}',
-                        style: textTheme.bodySmall?.copyWith(
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    TrackingFormatters.formatTimer(active.totalDuration()),
-                    key: const Key('nursing_active_timer'),
-                    textAlign: TextAlign.center,
-                    style: textTheme.displaySmall?.copyWith(
-                      fontSize: 40,
-                      color: colors.timer,
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: onSwitch,
+                    child: Text(
+                      'Switch ${(feed.activeSide ?? feed.lastSide).opposite.label}',
                     ),
                   ),
-                  const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          key: const Key('nursing_switch_button'),
-                          onPressed: onSwitch,
-                          child: Text(
-                            'Switch to ${(active.activeSide ?? active.lastSide).opposite.label}',
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: OutlinedButton(
-                          key: const Key('nursing_pause_button'),
-                          onPressed: onPauseResume,
-                          child: Text(active.isPaused ? 'Resume' : 'Pause'),
-                        ),
-                      ),
-                    ],
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: onPauseResume,
+                    child: Text(feed.isPaused ? 'Resume' : 'Pause'),
                   ),
-                  const SizedBox(height: 10),
-                  FilledButton(
-                    key: const Key('nursing_stop_button'),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: FilledButton(
                     onPressed: onStop,
                     child: const Text('Done'),
                   ),
-                ],
-              ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-class _SideStartButton extends StatelessWidget {
-  const _SideStartButton({
-    required this.side,
-    required this.recommended,
-    required this.onTap,
-    super.key,
+class _ActiveSleepBanner extends StatelessWidget {
+  const _ActiveSleepBanner({
+    required this.sleep,
+    required this.onWakeUp,
   });
 
-  final FeedSide side;
-  final bool recommended;
-  final VoidCallback onTap;
+  final SleepRecord sleep;
+  final VoidCallback onWakeUp;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.nurturColors;
-    return FilledButton(
-      onPressed: onTap,
-      style: FilledButton.styleFrom(
-        backgroundColor: recommended ? colors.coral : colors.surfaceSoft,
-        foregroundColor: recommended ? colors.onCoral : colors.ink,
-        side: BorderSide(color: recommended ? colors.coral : colors.line),
-        minimumSize: const Size(48, 54),
+    final textTheme = Theme.of(context).textTheme;
+    return Card(
+      color: colors.lilac,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          children: [
+            Icon(Icons.bedtime_rounded, color: colors.ink),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                'Sleeping · ${TrackingFormatters.formatTimer(sleep.elapsedAt())}',
+                style: textTheme.titleMedium?.copyWith(
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+            FilledButton(
+              onPressed: onWakeUp,
+              child: const Text('Wake up'),
+            ),
+          ],
+        ),
       ),
-      child: Text(side.label),
     );
   }
 }
 
-class _QuickChipButton extends StatelessWidget {
-  const _QuickChipButton({
-    required this.label,
-    required this.tint,
-    required this.onTap,
-    super.key,
-  });
+class _MetricColumn extends StatelessWidget {
+  const _MetricColumn({required this.label, required this.value});
 
   final String label;
-  final Color tint;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: textTheme.bodySmall?.copyWith(
+            fontSize: 11,
+            letterSpacing: 0.4,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          value,
+          style: textTheme.titleMedium?.copyWith(
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _HomeEventCard extends StatelessWidget {
+  const _HomeEventCard({
+    required this.event,
+    required this.volumeUnit,
+    required this.growthUnit,
+    required this.format12Hour,
+    required this.onEdit,
+    required this.onDelete,
+  });
+
+  final TimelineEvent event;
+  final VolumeUnit volumeUnit;
+  final GrowthUnit growthUnit;
+  final String Function(DateTime) format12Hour;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.nurturColors;
+    final textTheme = Theme.of(context).textTheme;
+    final info = _describe(colors);
+
+    return Card(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: colors.line),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: info.tint,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(info.icon, color: info.iconColor, size: 20),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${format12Hour(event.timestamp)} · ${info.title}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.titleMedium?.copyWith(fontSize: 15),
+                  ),
+                  if (info.subtitle.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      info.subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.bodySmall,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            _ActionSquareButton(
+              icon: Icons.edit_outlined,
+              tooltip: 'Edit',
+              bg: colors.surfaceSoft,
+              fg: colors.inkSoftStrong,
+              onTap: onEdit,
+            ),
+            const SizedBox(width: 6),
+            _ActionSquareButton(
+              icon: Icons.delete_outline_rounded,
+              tooltip: 'Delete',
+              bg: colors.surface,
+              fg: colors.danger,
+              onTap: onDelete,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  ({IconData icon, Color tint, Color iconColor, String title, String subtitle})
+      _describe(NurturColors colors) {
+    switch (event.kind) {
+      case EventKind.feed:
+        final f = event.feed!;
+        final l = f.durationForSide(FeedSide.left);
+        final r = f.durationForSide(FeedSide.right);
+        final parts = <String>[
+          if (l > Duration.zero)
+            'L ${TrackingFormatters.formatCompactDuration(l)}',
+          if (r > Duration.zero)
+            'R ${TrackingFormatters.formatCompactDuration(r)}',
+        ];
+        return (
+          icon: Icons.water_drop_outlined,
+          tint: colors.peach,
+          iconColor: colors.coral,
+          title: 'Nursed',
+          subtitle: parts.isEmpty
+              ? f.lastSide.label
+              : parts.join(' · '),
+        );
+      case EventKind.diaper:
+        final d = event.diaper!;
+        return (
+          icon: Icons.baby_changing_station_rounded,
+          tint: d.kind == DiaperKind.wet ? colors.sky : colors.butter,
+          iconColor: colors.ink,
+          title: '${d.kind.label} diaper',
+          subtitle: d.notes,
+        );
+      case EventKind.sleep:
+        final s = event.sleep!;
+        final dur = TrackingFormatters.formatCompactDuration(s.elapsedAt());
+        final range = s.endedAt != null
+            ? '${format12Hour(s.startedAt)}–${format12Hour(s.endedAt!)}'
+            : 'Sleeping now';
+        return (
+          icon: Icons.bedtime_outlined,
+          tint: colors.lilac,
+          iconColor: colors.ink,
+          title: 'Slept',
+          subtitle: '$dur · $range',
+        );
+      case EventKind.bottle:
+        final b = event.bottle!;
+        return (
+          icon: Icons.local_drink_outlined,
+          tint: colors.sky,
+          iconColor: colors.ink,
+          title: 'Bottle',
+          subtitle:
+              '${TrackingFormatters.formatVolume(b.amountMl, volumeUnit)} · ${b.milkType.label}',
+        );
+      case EventKind.pump:
+        final p = event.pump!;
+        return (
+          icon: Icons.opacity_rounded,
+          tint: colors.lilac,
+          iconColor: colors.ink,
+          title: 'Pumped',
+          subtitle:
+              '${p.side.label} · ${TrackingFormatters.formatVolume(p.amountMl, volumeUnit)}',
+        );
+      case EventKind.solid:
+        final s = event.solid!;
+        return (
+          icon: Icons.restaurant_rounded,
+          tint: colors.sage,
+          iconColor: colors.ink,
+          title: 'Solids',
+          subtitle: s.food,
+        );
+      case EventKind.growth:
+        final g = event.growth!;
+        return (
+          icon: Icons.straighten_rounded,
+          tint: colors.surfaceSoft,
+          iconColor: colors.ink,
+          title: 'Growth',
+          subtitle: g.weightG > 0
+              ? TrackingFormatters.formatWeight(g.weightG, growthUnit)
+              : TrackingFormatters.formatLength(g.heightMm, growthUnit),
+        );
+    }
+  }
+}
+
+class _ActionSquareButton extends StatelessWidget {
+  const _ActionSquareButton({
+    required this.icon,
+    required this.tooltip,
+    required this.bg,
+    required this.fg,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final Color bg;
+  final Color fg;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.nurturColors;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 48, minWidth: 68),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: tint,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: colors.line),
-        ),
-        child: Text(
-          label,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: colors.ink,
-                fontWeight: FontWeight.w700,
-              ),
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: colors.line),
+          ),
+          child: Icon(icon, size: 18, color: fg),
         ),
       ),
     );

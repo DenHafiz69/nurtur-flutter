@@ -113,12 +113,25 @@ void main() {
       await tester.runAsync(appViewModel.startDemoMode);
       await tester.pumpAndSettle();
 
-      // Lands in Home shell with Nursing Timer & Quick Diapers
+      // Lands in Home shell with Breastfeed summary card & floating Quick Log FAB
       expect(find.text('Milo'), findsOneWidget);
-      expect(find.byKey(const Key('nursing_start_left')), findsOneWidget);
-      expect(find.byKey(const Key('quick_diaper_wet')), findsOneWidget);
+      expect(find.text('Breastfeed'), findsOneWidget);
+      expect(find.byKey(const Key('quick_log_fab')), findsOneWidget);
 
-      // Log a Wet diaper and complete a short Nursing session via ViewModel
+      // Tap Quick Log FAB to open Quick Log bottom sheet
+      await tester.tap(find.byKey(const Key('quick_log_fab')));
+      await tester.pumpAndSettle();
+      expect(find.text('Quick log'), findsOneWidget);
+      expect(find.byKey(const Key('quick_log_left')), findsOneWidget);
+      expect(find.byKey(const Key('quick_log_wet')), findsOneWidget);
+      expect(find.byKey(const Key('quick_log_sleep')), findsOneWidget);
+      expect(find.byKey(const Key('quick_log_manual')), findsOneWidget);
+
+      // Close Quick Log sheet
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+
+      // Complete a short Nursing session via ViewModel
       await tester.runAsync(() async {
         await trackingViewModel.startFeed(FeedSide.left);
         await trackingViewModel.stopFeed();
