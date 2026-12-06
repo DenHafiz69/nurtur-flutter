@@ -68,28 +68,56 @@
           <div class="device-topbar">
             <div class="device-baby">
               <button type="button" class="mascot-toggle" id="btn-mascot" title="Switch companion between Pip and Miko" aria-label="Switch companion between Pip and Miko">
-                <img class="mascot-mini-img" id="preview-mascot-img" src="assets/pip.jpg" width="44" height="44" alt="Pip mascot">
+                <img class="mascot-mini-img" id="preview-mascot-img" src="assets/pip.jpg" width="48" height="48" alt="Pip mascot">
               </button>
               <div>
+                <p class="device-greeting">Good evening</p>
                 <p class="device-title">Milo</p>
-                <p class="device-meta">3 months, 12 days</p>
+                <p class="device-meta">3 months, 12 days old &middot; Boy</p>
               </div>
             </div>
-            <p class="device-meta" id="preview-status-text">Ready on Right next</p>
+            <button type="button" class="device-theme-btn" id="btn-device-theme" title="Toggle Day and Night mode" aria-label="Toggle Day and Night mode">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+              </svg>
+            </button>
           </div>
+
+          <div class="last-side-pill" id="preview-status-text">Last: Right &middot; 2h 14m ago</div>
 
           <div class="status-strip">
             <div class="status-tile status-feed">
-              <span class="status-label">Last feed</span>
+              <span class="status-icon-badge" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                </svg>
+              </span>
+              <span class="status-kicker">NURSING</span>
               <strong class="status-value" id="stat-feed">2h 14m ago</strong>
+              <span class="status-sub" id="stat-feed-sub">Right side</span>
             </div>
             <div class="status-tile status-diaper">
-              <span class="status-label">Last diaper</span>
+              <span class="status-icon-badge" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 7h16v3a8 8 0 0 1-16 0V7z"/>
+                  <path d="M8 7v3M16 7v3"/>
+                </svg>
+              </span>
+              <span class="status-kicker">DIAPER</span>
               <strong class="status-value" id="stat-diaper">45m ago</strong>
+              <span class="status-sub" id="stat-diaper-sub">Wet</span>
             </div>
-            <div class="status-tile status-sleep">
-              <span class="status-label">Wake window</span>
-              <strong class="status-value" id="stat-sleep">1h 20m</strong>
+            <div class="status-tile status-sleep" id="tile-sleep">
+              <span class="status-icon-badge" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="4"/>
+                  <path d="M12 3v2M12 19v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M3 12h2M19 12h2"/>
+                </svg>
+              </span>
+              <span class="status-kicker">SLEEP</span>
+              <strong class="status-value" id="stat-sleep">Awake</strong>
+              <span class="status-sub" id="stat-sleep-sub">1h 20m</span>
             </div>
           </div>
 
@@ -106,9 +134,69 @@
           </div>
 
           <div class="quick-row">
-            <button type="button" class="quick-action quick-wet" data-diaper="Wet">Log wet diaper</button>
-            <button type="button" class="quick-action quick-dirty" data-diaper="Dirty">Log dirty diaper</button>
+            <button type="button" class="quick-action quick-wet" data-diaper="Wet">Log wet</button>
+            <button type="button" class="quick-action quick-dirty" data-diaper="Dirty">Log dirty</button>
             <button type="button" class="quick-action quick-sleep" id="btn-sleep">Start sleep</button>
+          </div>
+
+          <div class="device-today">
+            <div class="device-today-head">
+              <h3>Today</h3>
+              <span>Sunday, December 6</span>
+            </div>
+
+            <div class="bf-summary-card">
+              <div class="bf-summary-top">
+                <span class="bf-drop-badge" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                  </svg>
+                </span>
+                <strong>Breastfeed</strong>
+                <span class="bf-count-pill" id="bf-count">2</span>
+              </div>
+              <div class="bf-metrics">
+                <div>
+                  <span class="bf-metric-label">TOTAL</span>
+                  <strong class="bf-metric-val" id="bf-total">11m</strong>
+                </div>
+                <div>
+                  <span class="bf-metric-label">LEFT</span>
+                  <strong class="bf-metric-val" id="bf-left">5m</strong>
+                </div>
+                <div>
+                  <span class="bf-metric-label">RIGHT</span>
+                  <strong class="bf-metric-val" id="bf-right">6m</strong>
+                </div>
+              </div>
+            </div>
+
+            <p class="device-today-sub" id="today-summary-line">1 diaper &middot; 0m sleep</p>
+
+            <div class="device-timeline" id="device-timeline">
+              <div class="timeline-row">
+                <span class="timeline-badge timeline-badge-feed" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                  </svg>
+                </span>
+                <div class="timeline-body">
+                  <strong>5:52 PM &middot; Nursed</strong>
+                  <span>R 6m</span>
+                </div>
+              </div>
+              <div class="timeline-row">
+                <span class="timeline-badge timeline-badge-diaper" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 7h16v3a8 8 0 0 1-16 0V7z"/>
+                  </svg>
+                </span>
+                <div class="timeline-body">
+                  <strong>5:23 PM &middot; Wet diaper</strong>
+                  <span>Logged locally</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
