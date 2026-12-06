@@ -2,15 +2,48 @@
   const html = document.documentElement;
   const header = document.getElementById('site-header');
   const toast = document.getElementById('toast');
+  const prefersReducedMotion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)'
+  ).matches;
+  const hasGsap = typeof window.gsap !== 'undefined';
   let toastTimer = null;
 
   function showToast(message) {
     toast.textContent = message;
     toast.hidden = false;
+    if (hasGsap && !prefersReducedMotion) {
+      window.gsap.killTweensOf(toast);
+      window.gsap.fromTo(
+        toast,
+        { y: 18, opacity: 0, scale: 0.96 },
+        { y: 0, opacity: 1, scale: 1, duration: 0.28, ease: 'power3.out' }
+      );
+    }
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
-      toast.hidden = true;
-    }, 4500);
+      if (hasGsap && !prefersReducedMotion) {
+        window.gsap.to(toast, {
+          y: 12,
+          opacity: 0,
+          duration: 0.2,
+          ease: 'power2.in',
+          onComplete: () => {
+            toast.hidden = true;
+          },
+        });
+      } else {
+        toast.hidden = true;
+      }
+    }, 4200);
+  }
+
+  function pulseElement(el) {
+    if (!el || !hasGsap || prefersReducedMotion) return;
+    window.gsap.fromTo(
+      el,
+      { scale: 0.96 },
+      { scale: 1, duration: 0.32, ease: 'back.out(2.2)', clearProps: 'transform' }
+    );
   }
 
   // Scrolled header separation
@@ -24,6 +57,8 @@
   document.querySelectorAll('input[name="theme"]').forEach((input) => {
     input.addEventListener('change', () => {
       html.setAttribute('data-theme', input.value);
+      const stage = document.querySelector('.device-stage');
+      pulseElement(stage);
     });
   });
 
@@ -60,7 +95,9 @@
   }
 
   function renderTimer() {
-    const runningSecs = startedAt ? Math.floor((Date.now() - startedAt) / 1000) : 0;
+    const runningSecs = startedAt
+      ? Math.floor((Date.now() - startedAt) / 1000)
+      : 0;
     timerDisplay.textContent = formatDuration(elapsedBefore + runningSecs);
   }
 
@@ -79,6 +116,7 @@
     timerSub.textContent = `Nursing on ${side} side`;
     statusText.textContent = `Active: ${side} side`;
     statFeed.textContent = 'Nursing now';
+    pulseElement(statFeed.closest('.status-tile'));
     clearInterval(tickInterval);
     renderTimer();
     tickInterval = setInterval(renderTimer, 1000);
@@ -100,6 +138,7 @@
     timerSub.textContent = `Saved locally. Start on ${nextSide} next.`;
     statusText.textContent = `Ready on ${nextSide} next`;
     statFeed.textContent = 'Just now';
+    pulseElement(statFeed.closest('.status-tile'));
     showToast('Feed logged locally in SQLite.');
   });
 
@@ -108,6 +147,7 @@
     btn.addEventListener('click', () => {
       const kind = btn.getAttribute('data-diaper');
       statDiaper.textContent = `${kind}, just now`;
+      pulseElement(statDiaper.closest('.status-tile'));
       showToast(`${kind} diaper logged. Undo available for 8 seconds in the app.`);
     });
   });
@@ -118,6 +158,7 @@
     btnSleep.classList.toggle('is-active', isSleeping);
     btnSleep.textContent = isSleeping ? 'Wake up' : 'Start sleep';
     statSleep.textContent = isSleeping ? 'Sleeping now' : 'Just woke up';
+    pulseElement(statSleep.closest('.status-tile'));
     showToast(isSleeping ? 'Sleep timer started.' : 'Sleep session saved locally.');
   });
 
@@ -129,21 +170,217 @@
     btnMascot.addEventListener('click', () => {
       activeMascot = activeMascot === 'pip' ? 'miko' : 'pip';
       previewMascotImg.src = `assets/${activeMascot}.jpg`;
-      previewMascotImg.alt = activeMascot === 'pip' ? 'Pip mascot' : 'Miko calico cat mascot';
-      showToast(`Companion switched to ${activeMascot === 'pip' ? 'Pip' : 'Miko'}.`);
+      previewMascotImg.alt =
+        activeMascot === 'pip' ? 'Pip mascot' : 'Miko calico cat mascot';
+      if (hasGsap && !prefersReducedMotion) {
+        window.gsap.fromTo(
+          btnMascot,
+          { scale: 0.82, rotate: -8 },
+          {
+            scale: 1,
+            rotate: 0,
+            duration: 0.42,
+            ease: 'back.out(2.2)',
+            clearProps: 'transform',
+          }
+        );
+      }
+      showToast(
+        `Companion switched to ${activeMascot === 'pip' ? 'Pip' : 'Miko'}.`
+      );
     });
   }
 
   // Feeding mode preview
   const modeDescriptions = {
-    direct: 'Shows the Left and Right nursing timer, quick diaper actions, and sleep tracker. Bottles and pumping stay tucked away.',
-    hybrid: 'Keeps the Left and Right nursing timer alongside one-tap bottle presets and quick pumping logs.',
-    pump: 'Replaces the nursing timer with quick bottle volume presets and pumping duration or output logging.'
+    direct:
+      'Shows the Left and Right nursing timer, quick diaper actions, and sleep tracker. Bottles and pumping stay tucked away.',
+    hybrid:
+      'Keeps the Left and Right nursing timer alongside one-tap bottle presets and quick pumping logs.',
+    pump: 'Replaces the nursing timer with quick bottle volume presets and pumping duration or output logging.',
   };
   const modeOutput = document.getElementById('mode-description');
   document.querySelectorAll('input[name="feeding-mode"]').forEach((input) => {
     input.addEventListener('change', () => {
       modeOutput.textContent = modeDescriptions[input.value];
+      if (hasGsap && !prefersReducedMotion) {
+        window.gsap.fromTo(
+          modeOutput,
+          { y: 6, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.24, ease: 'power2.out' }
+        );
+      }
     });
   });
+
+  // ---------------------------------------------------------------------------
+  // GSAP + ScrollTrigger Motion Choreography (honors prefers-reduced-motion)
+  // ---------------------------------------------------------------------------
+  if (hasGsap && typeof window.ScrollTrigger !== 'undefined') {
+    const { gsap, ScrollTrigger } = window;
+    gsap.registerPlugin(ScrollTrigger);
+
+    const mm = gsap.matchMedia();
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      // 1. Opening hero staggered choreography
+      const heroTl = gsap.timeline({
+        defaults: { ease: 'power3.out', clearProps: 'transform,opacity' },
+      });
+
+      heroTl
+        .from('.hero h1', { y: 26, opacity: 0, duration: 0.65 })
+        .from('.hero-sub', { y: 18, opacity: 0, duration: 0.5 }, '-=0.42')
+        .from(
+          '.store-actions .store-btn',
+          { y: 16, opacity: 0, duration: 0.45, stagger: 0.08 },
+          '-=0.32'
+        )
+        .from(
+          '.device-stage',
+          { y: 34, opacity: 0, scale: 0.97, duration: 0.7 },
+          '-=0.35'
+        )
+        .from(
+          '.status-tile',
+          { y: 14, opacity: 0, duration: 0.4, stagger: 0.07 },
+          '-=0.4'
+        );
+
+      // 2. Subtle scrubbed depth on the preview stage as user scrolls down
+      gsap.to('.device-stage', {
+        y: -18,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '.hero',
+          start: 'top top',
+          end: 'bottom top',
+          scrub: 0.6,
+        },
+      });
+
+      // 3. Features section reveal
+      gsap.from('#features .section-head > *', {
+        y: 22,
+        opacity: 0,
+        duration: 0.55,
+        stagger: 0.1,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: {
+          trigger: '#features',
+          start: 'top 80%',
+          once: true,
+        },
+      });
+
+      gsap.from('.feature-item', {
+        y: 26,
+        opacity: 0,
+        duration: 0.55,
+        stagger: 0.09,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: {
+          trigger: '.feature-grid',
+          start: 'top 82%',
+          once: true,
+        },
+      });
+
+      gsap.from('.adaptive-block', {
+        y: 28,
+        opacity: 0,
+        duration: 0.65,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: {
+          trigger: '.adaptive-block',
+          start: 'top 84%',
+          once: true,
+        },
+      });
+
+      // 4. Local-first architecture rows
+      gsap.from('#privacy .section-head > *', {
+        y: 22,
+        opacity: 0,
+        duration: 0.55,
+        stagger: 0.1,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: {
+          trigger: '#privacy',
+          start: 'top 80%',
+          once: true,
+        },
+      });
+
+      gsap.from('.arch-row', {
+        x: -20,
+        opacity: 0,
+        duration: 0.55,
+        stagger: 0.12,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: {
+          trigger: '.architecture-list',
+          start: 'top 82%',
+          once: true,
+        },
+      });
+
+      // 5. Open source section & Pip/Miko figurine spring entrance
+      gsap.from('.open-source-copy > *', {
+        y: 22,
+        opacity: 0,
+        duration: 0.55,
+        stagger: 0.1,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: {
+          trigger: '#open-source',
+          start: 'top 80%',
+          once: true,
+        },
+      });
+
+      gsap.from('.mascot-figure', {
+        y: 28,
+        scale: 0.9,
+        opacity: 0,
+        duration: 0.7,
+        stagger: 0.14,
+        ease: 'back.out(1.6)',
+        clearProps: 'transform,opacity',
+        scrollTrigger: {
+          trigger: '.mascot-duo',
+          start: 'top 84%',
+          once: true,
+        },
+      });
+
+      // Subtle tactile hover lift on Pip & Miko figurine cards
+      document.querySelectorAll('.mascot-art').forEach((art, idx) => {
+        const tilt = idx === 0 ? -3 : 3;
+        art.addEventListener('pointerenter', () => {
+          gsap.to(art, {
+            y: -6,
+            rotate: tilt,
+            scale: 1.03,
+            duration: 0.28,
+            ease: 'power2.out',
+          });
+        });
+        art.addEventListener('pointerleave', () => {
+          gsap.to(art, {
+            y: 0,
+            rotate: 0,
+            scale: 1,
+            duration: 0.35,
+            ease: 'power3.out',
+          });
+        });
+      });
+    });
+  }
 })();
