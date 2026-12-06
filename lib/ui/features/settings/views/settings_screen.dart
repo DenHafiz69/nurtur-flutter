@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../../data/services/export_service.dart';
+import '../../../../data/services/platform_bridge_service.dart';
 import '../../../../domain/data/app_changelog.dart';
 import '../../../../domain/models/baby_profile.dart';
 import '../../../core/theme/nurtur_colors.dart';
@@ -26,8 +27,42 @@ class SettingsScreen extends StatefulWidget {
   State<SettingsScreen> createState() => _SettingsScreenState();
 }
 
-class _SettingsScreenState extends State<SettingsScreen> {
+class _SettingsScreenState extends State<SettingsScreen>
+    with WidgetsBindingObserver {
+  final _platformBridge = PlatformBridgeService();
+  AlertPermissionStatus _alertPermissions = const AlertPermissionStatus();
   bool _isExporting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _refreshAlertPermissions();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _refreshAlertPermissions();
+    }
+  }
+
+  Future<void> _refreshAlertPermissions() async {
+    final status = await _platformBridge.getAlertPermissionStatus();
+    if (!mounted) return;
+    setState(() => _alertPermissions = status);
+  }
+
+  Future<void> _requestAlertPermissions() async {
+    await _platformBridge.requestAlertPermissions();
+    await _refreshAlertPermissions();
+  }
 
   Future<void> _editBabyName(String currentName) async {
     final updated = await showDialog<String>(
@@ -385,6 +420,44 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ),
                         ],
                       ),
+                      if (settings.feedAlertMinutes > 0 &&
+                          !_alertPermissions.allGranted) ...[
+                        const SizedBox(height: 10),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            color: colors.surfaceSoft,
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: colors.line),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.notifications_active_outlined,
+                                size: 20,
+                                color: colors.coral,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  !_alertPermissions.notificationsGranted
+                                      ? 'Allow notifications so feed alerts ring when the screen is off.'
+                                      : 'Allow exact alarms so feed alerts ring on time when the screen is off.',
+                                  style: textTheme.bodySmall,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              TextButton(
+                                onPressed: _requestAlertPermissions,
+                                child: const Text('Allow'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),

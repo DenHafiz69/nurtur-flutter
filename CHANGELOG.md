@@ -8,6 +8,12 @@ All notable changes to **Nurtur** are documented in this file and bundled in-app
 
 ---
 
+## [0.1.2] - 2026-12-06
+
+### Fixed
+- **Background Feed Side Alert:** Implemented native Android `AlarmManager` (`setAlarmClock`) + `FeedAlertReceiver` high-priority notification with sound, vibration, and wake-lock so feed-side alerts fire reliably even when the screen is turned off.
+- **Alert Lifecycle & Permissions:** Recalculated remaining alert time on pause/resume, side switch, and live Settings updates, and added a 1-tap permission prompt in **Settings → Night window & alerts** for Android 13+/14+ notifications and exact alarms.
+
 ## [0.1.1] - 2026-12-06
 
 ### Fixed
