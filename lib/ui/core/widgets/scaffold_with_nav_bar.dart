@@ -30,6 +30,7 @@ class ScaffoldWithNavBar extends StatelessWidget {
   void _openQuickLog(BuildContext context) {
     showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => QuickLogSheet(

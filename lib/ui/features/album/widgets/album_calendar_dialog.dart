@@ -14,6 +14,7 @@ Future<String?> showAlbumCalendarDialog({
 }) {
   return showModalBottomSheet<String>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     builder: (_) => _AlbumCalendarSheet(

@@ -11,6 +11,7 @@ Future<void> showBackupSyncSheet({
 }) {
   return showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     builder: (_) => _BackupSyncSheet(
