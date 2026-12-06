@@ -155,38 +155,41 @@ class _BabyTrendsBody extends StatelessWidget {
               children: [
                 Text('Sleep summary', style: textTheme.titleLarge),
                 const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _KpiTile(
-                        label: 'Avg / day',
-                        value: TrackingFormatters.formatCompactDuration(
-                          snap.avgSleepPerDay,
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: _KpiTile(
+                          label: 'Avg / day',
+                          value: TrackingFormatters.formatCompactDuration(
+                            snap.avgSleepPerDay,
+                          ),
+                          tint: colors.lilac,
                         ),
-                        tint: colors.lilac,
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _KpiTile(
-                        label: 'Longest night',
-                        value: TrackingFormatters.formatCompactDuration(
-                          snap.longestNightStretch,
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _KpiTile(
+                          label: 'Longest night',
+                          value: TrackingFormatters.formatCompactDuration(
+                            snap.longestNightStretch,
+                          ),
+                          tint: colors.surfaceSoft,
                         ),
-                        tint: colors.surfaceSoft,
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _KpiTile(
-                        label: 'Avg wake',
-                        value: TrackingFormatters.formatCompactDuration(
-                          snap.avgWakeWindow,
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _KpiTile(
+                          label: 'Avg wake',
+                          value: TrackingFormatters.formatCompactDuration(
+                            snap.avgWakeWindow,
+                          ),
+                          tint: colors.sky,
                         ),
-                        tint: colors.sky,
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 16),
                 SleepStackedBarChart(
@@ -408,34 +411,37 @@ class _MotherTrendsBody extends StatelessWidget {
               children: [
                 Text('Cycle summary', style: textTheme.titleLarge),
                 const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _KpiTile(
-                        label: 'Cycle day',
-                        value: cycle.currentCycleDay != null
-                            ? 'Day ${cycle.currentCycleDay}'
-                            : '—',
-                        tint: colors.peach,
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: _KpiTile(
+                          label: 'Cycle day',
+                          value: cycle.currentCycleDay != null
+                              ? 'Day ${cycle.currentCycleDay}'
+                              : '—',
+                          tint: colors.peach,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _KpiTile(
-                        label: 'Avg period',
-                        value: '${cycle.averagePeriodLengthDays}d',
-                        tint: colors.surfaceSoft,
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _KpiTile(
+                          label: 'Avg period',
+                          value: '${cycle.averagePeriodLengthDays}d',
+                          tint: colors.surfaceSoft,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _KpiTile(
-                        label: 'Avg cycle',
-                        value: '${cycle.averageCycleLengthDays}d',
-                        tint: colors.sage,
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _KpiTile(
+                          label: 'Avg cycle',
+                          value: '${cycle.averageCycleLengthDays}d',
+                          tint: colors.sage,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 14),
                 FilledButton(
@@ -570,9 +576,10 @@ class _KpiTile extends StatelessWidget {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(label, style: textTheme.bodySmall),
-          const SizedBox(height: 2),
+          const SizedBox(height: 4),
           Text(
             value,
             maxLines: 1,
