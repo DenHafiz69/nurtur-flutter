@@ -118,8 +118,6 @@
   const bfTotal = document.getElementById('bf-total');
   const bfLeft = document.getElementById('bf-left');
   const bfRight = document.getElementById('bf-right');
-  const todaySummaryLine = document.getElementById('today-summary-line');
-  const deviceTimeline = document.getElementById('device-timeline');
   const btnLeft = document.getElementById('btn-left');
   const btnRight = document.getElementById('btn-right');
   const btnStop = document.getElementById('btn-stop');
@@ -133,37 +131,6 @@
   let demoFeedCount = 2;
   let demoLeftMin = 5;
   let demoRightMin = 6;
-  let demoDiaperCount = 1;
-
-  function formatNowClock() {
-    return new Date().toLocaleTimeString([], {
-      hour: 'numeric',
-      minute: '2-digit',
-    });
-  }
-
-  function prependTimelineRow(type, title, subtitle) {
-    if (!deviceTimeline) return;
-    const row = document.createElement('div');
-    row.className = 'timeline-row';
-    const isFeed = type === 'feed';
-    row.innerHTML = `
-      <span class="timeline-badge ${isFeed ? 'timeline-badge-feed' : 'timeline-badge-diaper'}" aria-hidden="true">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          ${isFeed ? '<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>' : '<path d="M4 7h16v3a8 8 0 0 1-16 0V7z"/>'}
-        </svg>
-      </span>
-      <div class="timeline-body">
-        <strong>${formatNowClock()} &middot; ${title}</strong>
-        <span>${subtitle}</span>
-      </div>
-    `;
-    deviceTimeline.prepend(row);
-    while (deviceTimeline.children.length > 3) {
-      deviceTimeline.lastElementChild.remove();
-    }
-    pulseElement(row);
-  }
 
   function formatDuration(totalSeconds) {
     const mins = Math.floor(totalSeconds / 60);
@@ -242,11 +209,6 @@
       if (bfLeft) bfLeft.textContent = `${demoLeftMin}m`;
       if (bfRight) bfRight.textContent = `${demoRightMin}m`;
       if (bfTotal) bfTotal.textContent = `${demoLeftMin + demoRightMin}m`;
-      prependTimelineRow(
-        'feed',
-        'Nursed',
-        `${finishedSide[0]} ${loggedMin}m`
-      );
       pulseElement(statFeed.closest('.status-tile'));
       showToast('Feed logged locally in SQLite.');
     });
@@ -259,11 +221,6 @@
         const kind = btn.getAttribute('data-diaper');
         statDiaper.textContent = 'Just now';
         if (statDiaperSub) statDiaperSub.textContent = kind;
-        demoDiaperCount += 1;
-        if (todaySummaryLine) {
-          todaySummaryLine.textContent = `${demoDiaperCount} ${demoDiaperCount === 1 ? 'diaper' : 'diapers'} · 0m sleep`;
-        }
-        prependTimelineRow('diaper', `${kind} diaper`, 'Logged locally');
         pulseElement(statDiaper.closest('.status-tile'));
         showToast(`${kind} diaper logged. Undo available for 8 seconds in the app.`);
       });
