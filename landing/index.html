@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="day">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nurtur: Calm, local-first baby tracking</title>
+  <meta name="description" content="Open-source, local-first baby and postpartum companion built with Flutter. Track nursing, diapers, sleep, growth, and photos offline in SQLite.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito+Sans:ital,opsz,wght@0,6..12,400;0,6..12,600;0,6..12,700;1,6..12,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="Nurtur home">
+        <svg class="brand-mark" width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <circle cx="18" cy="21" r="11" fill="var(--peach)" stroke="var(--ink)" stroke-width="2"/>
+          <path d="M18 10C18 6 22 3.5 26 4.5C25 8.5 22 10.5 18 10Z" fill="var(--sage)" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M18 10C18 7 14.5 5 11.5 6C12.5 9 15 10.5 18 10Z" fill="var(--sage)" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round"/>
+          <circle cx="14.2" cy="20.2" r="1.4" fill="var(--ink)"/>
+          <circle cx="21.8" cy="20.2" r="1.4" fill="var(--ink)"/>
+          <circle cx="11.5" cy="22.8" r="2" fill="var(--coral-soft)"/>
+          <circle cx="24.5" cy="22.8" r="2" fill="var(--coral-soft)"/>
+          <path d="M15.8 23.2C16.8 24.4 19.2 24.4 20.2 23.2" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-name">Nurtur</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#privacy">Local first</a>
+        <a href="#open-source">Open source</a>
+      </nav>
+
+      <div class="theme-switch" role="radiogroup" aria-label="Color theme">
+        <input type="radio" name="theme" id="theme-day" value="day" checked>
+        <label for="theme-day">Day</label>
+        <input type="radio" name="theme" id="theme-night" value="night">
+        <label for="theme-night">Night</label>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-copy">
+        <h1>Calm baby tracking for 3&nbsp;a.m.</h1>
+        <p class="hero-sub">Log nursing, diapers, sleep, and growth in one tap. Stored locally in SQLite, free and open source for Android and iOS.</p>
+
+        <div class="store-actions" role="group" aria-label="Download Nurtur">
+          <button type="button" class="store-btn store-btn-primary" data-store="App Store">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.32c.68-.83 1.14-1.98 1.01-3.12-.98.04-2.17.65-2.87 1.48-.62.72-1.17 1.9-1.02 3.01 1.1.08 2.2-.55 2.88-1.37z"/>
+            </svg>
+            <span>Download on App Store</span>
+          </button>
+          <button type="button" class="store-btn store-btn-secondary" data-store="Google Play">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M3.61 1.814L13.793 12 3.61 22.186a1.47 1.47 0 0 1-.61-1.19V3.004c0-.485.24-.92.61-1.19zm11.596 11.6l2.893 2.893-12.1 6.914 9.207-9.807zm3.892-3.892l2.14 1.223c.96.548.96 1.962 0 2.51l-2.14 1.223-2.99-2.99 2.99-1.966zM5.999.78l12.1 6.914-2.893 2.893L5.999.78z"/>
+            </svg>
+            <span>Get it on Google Play</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="stage-wrap">
+        <div class="device-stage" aria-label="Interactive Nurtur home screen preview">
+          <div class="device-topbar">
+            <div class="device-baby">
+              <svg class="mascot-mini" width="38" height="38" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                <circle cx="18" cy="21" r="11" fill="var(--peach)" stroke="var(--ink)" stroke-width="1.8"/>
+                <path d="M18 10C18 6 22 3.5 26 4.5C25 8.5 22 10.5 18 10Z" fill="var(--sage)" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round"/>
+                <path d="M18 10C18 7 14.5 5 11.5 6C12.5 9 15 10.5 18 10Z" fill="var(--sage)" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round"/>
+                <circle cx="14.2" cy="20.2" r="1.4" fill="var(--ink)"/>
+                <circle cx="21.8" cy="20.2" r="1.4" fill="var(--ink)"/>
+                <circle cx="11.5" cy="22.8" r="2" fill="var(--coral-soft)"/>
+                <circle cx="24.5" cy="22.8" r="2" fill="var(--coral-soft)"/>
+                <path d="M15.8 23.2C16.8 24.4 19.2 24.4 20.2 23.2" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+              <div>
+                <p class="device-title">Milo</p>
+                <p class="device-meta">3 months, 12 days</p>
+              </div>
+            </div>
+            <p class="device-meta" id="preview-status-text">Ready on Right next</p>
+          </div>
+
+          <div class="status-strip">
+            <div class="status-tile status-feed">
+              <span class="status-label">Last feed</span>
+              <strong class="status-value" id="stat-feed">2h 14m ago</strong>
+            </div>
+            <div class="status-tile status-diaper">
+              <span class="status-label">Last diaper</span>
+              <strong class="status-value" id="stat-diaper">45m ago</strong>
+            </div>
+            <div class="status-tile status-sleep">
+              <span class="status-label">Wake window</span>
+              <strong class="status-value" id="stat-sleep">1h 20m</strong>
+            </div>
+          </div>
+
+          <div class="timer-panel">
+            <div class="timer-readout">
+              <span class="timer-digits" id="timer-display">00:00</span>
+              <span class="timer-sub" id="timer-sub">Tap Left or Right to try the timer</span>
+            </div>
+            <div class="timer-controls">
+              <button type="button" class="tap-btn tap-left" id="btn-left">Left</button>
+              <button type="button" class="tap-btn tap-right" id="btn-right">Right</button>
+              <button type="button" class="tap-btn tap-stop" id="btn-stop" hidden>Done</button>
+            </div>
+          </div>
+
+          <div class="quick-row">
+            <button type="button" class="quick-action quick-wet" data-diaper="Wet">Log wet diaper</button>
+            <button type="button" class="quick-action quick-dirty" data-diaper="Dirty">Log dirty diaper</button>
+            <button type="button" class="quick-action quick-sleep" id="btn-sleep">Start sleep</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head">
+          <h2>Built for one-handed nights</h2>
+          <p>Every primary action stays within two taps, with warm twilight colors that never blind you in a dark nursery.</p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-item">
+            <h3>Honest timers that never drift</h3>
+            <p>Active nursing and sleep sessions store UTC start timestamps in SQLite. Close the app or restart your phone without losing a second.</p>
+          </article>
+          <article class="feature-item">
+            <h3>Forgiving quick logging</h3>
+            <p>Double-taps within two seconds are deduplicated automatically. Every delete is a soft delete with an 8-second undo banner.</p>
+          </article>
+          <article class="feature-item">
+            <h3>Trends and WHO growth curves</h3>
+            <p>See 7, 14, and 30 day sleep splits, 24-hour rhythm strips, feeding balance, and offline WHO growth percentiles from birth to age five.</p>
+          </article>
+          <article class="feature-item">
+            <h3>Private photo journal</h3>
+            <p>Group baby photos by day with captions, hashtags, EXIF dates, and a monthly photo calendar. Images are resized locally to WebP on your phone.</p>
+          </article>
+        </div>
+
+        <div class="adaptive-block">
+          <div class="adaptive-copy">
+            <h3>Adapts to how you feed</h3>
+            <p>Optional trackers stay hidden until you turn them on. Switch feeding modes anytime to keep your home screen uncluttered.</p>
+          </div>
+
+          <div class="adaptive-control">
+            <div class="segmented" role="radiogroup" aria-label="Feeding mode preview">
+              <input type="radio" name="feeding-mode" id="mode-direct" value="direct" checked>
+              <label for="mode-direct">Direct nursing</label>
+              <input type="radio" name="feeding-mode" id="mode-hybrid" value="hybrid">
+              <label for="mode-hybrid">Hybrid</label>
+              <input type="radio" name="feeding-mode" id="mode-pump" value="pump">
+              <label for="mode-pump">Exclusive pump</label>
+            </div>
+            <p class="adaptive-output" id="mode-description">Shows the Left and Right nursing timer, quick diaper actions, and sleep tracker. Bottles and pumping stay tucked away.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-tinted" id="privacy">
+      <div class="container">
+        <div class="section-head">
+          <h2>Local first, online only when you ask</h2>
+          <p>Nurtur runs completely offline on your phone with SQLite. There is no required account, no login wall, and no background telemetry.</p>
+        </div>
+
+        <div class="architecture-list">
+          <div class="arch-row">
+            <h3>On-device SQLite by default</h3>
+            <p>Every feed, diaper, sleep, measurement, and photo record writes straight to local SQLite for instant response. Export everything offline to JSON, CSV, SQL, or partitioned photo ZIP archives anytime.</p>
+          </div>
+          <div class="arch-row">
+            <h3>Optional cloud backup</h3>
+            <p>Connect the internet only if you want scheduled or manual backups of your SQLite database and compressed album photos to your own storage, with one-tap restore on a new phone.</p>
+          </div>
+          <div class="arch-row">
+            <h3>True-time Partner View</h3>
+            <p>Pair a partner's device when you want live household sync. Active timers, fresh diapers, and nap logs stay in sync in real time over the internet while queueing changes locally when either phone goes offline.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="open-source">
+      <div class="container open-source-layout">
+        <div class="open-source-copy">
+          <h2>Free and open source under GPL-3.0</h2>
+          <p>Built with Flutter for Android and iOS from a single open codebase. No ads, no subscriptions, and no third-party analytics. Inspect the code, self-host your own sync target, or contribute features directly on GitHub.</p>
+          <a class="primary-link-btn" href="https://github.com/DenHafiz69/nurtur-flutter" target="_blank" rel="noopener noreferrer">View source on GitHub</a>
+        </div>
+
+        <div class="mascot-duo" aria-hidden="true">
+          <figure class="mascot-figure">
+            <svg width="108" height="108" viewBox="0 0 120 120" fill="none">
+              <circle cx="60" cy="70" r="36" fill="var(--peach)" stroke="var(--ink)" stroke-width="3.5"/>
+              <path d="M60 34C60 20 74 12 87 15C84 29 73 36 60 34Z" fill="var(--sage)" stroke="var(--ink)" stroke-width="3.2" stroke-linejoin="round"/>
+              <path d="M60 34C60 23 48 16 37 19C40 30 49 36 60 34Z" fill="var(--sage)" stroke="var(--ink)" stroke-width="3.2" stroke-linejoin="round"/>
+              <circle cx="47" cy="67" r="4.2" fill="var(--ink)"/>
+              <circle cx="73" cy="67" r="4.2" fill="var(--ink)"/>
+              <circle cx="38" cy="76" r="6.5" fill="var(--coral-soft)"/>
+              <circle cx="82" cy="76" r="6.5" fill="var(--coral-soft)"/>
+              <path d="M52 77C56 82 64 82 68 77" stroke="var(--ink)" stroke-width="3.2" stroke-linecap="round"/>
+            </svg>
+            <figcaption>Pip</figcaption>
+          </figure>
+          <figure class="mascot-figure">
+            <svg width="108" height="108" viewBox="0 0 120 120" fill="none">
+              <path d="M30 48L24 22L48 34Z" fill="var(--lilac)" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round"/>
+              <path d="M90 48L96 22L72 34Z" fill="var(--lilac)" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round"/>
+              <circle cx="60" cy="68" r="35" fill="var(--lilac)" stroke="var(--ink)" stroke-width="3.5"/>
+              <circle cx="47" cy="65" r="4.2" fill="var(--ink)"/>
+              <circle cx="73" cy="65" r="4.2" fill="var(--ink)"/>
+              <circle cx="38" cy="74" r="6" fill="var(--coral-soft)"/>
+              <circle cx="82" cy="74" r="6" fill="var(--coral-soft)"/>
+              <path d="M56 73L60 76L64 73" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M22 68H32M22 76H31M88 68H98M89 76H98" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round"/>
+            </svg>
+            <figcaption>Cat</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-name">Nurtur</span>
+        <p>Open-source baby and postpartum companion. Licensed under GNU GPL v3.0.</p>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/DenHafiz69/nurtur-flutter" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/DenHafiz69/nurtur-flutter/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GPL-3.0 license</a>
+        <button type="button" class="footer-store-link" data-store="App Store">App Store</button>
+        <button type="button" class="footer-store-link" data-store="Google Play">Google Play</button>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
