@@ -8,6 +8,14 @@ All notable changes to **Nurtur** are documented in this file and bundled in-app
 
 ---
 
+## [0.1.3] - 2026-12-06
+
+### Changed
+- **Album Quick Actions:** Kept only the calendar picker at the top right of the Album screen and moved Camera and Image Picker into two circular floating action buttons at the bottom right.
+
+### Fixed
+- **Android Notification Icon & Tap-to-Open:** Replaced the solid square notification icon with a monochrome Pip sprout silhouette (`ic_stat_nurtur.xml`) and wired tapping the active timer notification to open Nurtur directly.
+
 ## [0.1.2] - 2026-12-06
 
 ### Fixed

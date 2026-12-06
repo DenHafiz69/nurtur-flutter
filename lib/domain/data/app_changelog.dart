@@ -18,12 +18,21 @@ class ChangelogRelease {
 /// Single in-app source of truth for Nurtur's version & bundled release notes.
 /// Keep in sync with `pubspec.yaml` and `CHANGELOG.md`.
 abstract final class AppChangelog {
-  static const String currentVersion = '0.1.2';
-  static const int buildNumber = 3;
+  static const String currentVersion = '0.1.3';
+  static const int buildNumber = 4;
 
   static String get displayVersion => 'v$currentVersion';
 
   static const List<ChangelogRelease> releases = [
+    ChangelogRelease(
+      version: '0.1.3',
+      date: '2026-12-06',
+      title: 'Notification & Album polish',
+      highlights: [
+        'Added a crisp monochrome Pip sprout notification icon and made tapping the active timer notification open Nurtur.',
+        'Moved Album Camera and Image Picker to bottom-right circular buttons while keeping the calendar picker at the top right.',
+      ],
+    ),
     ChangelogRelease(
       version: '0.1.2',
       date: '2026-12-06',

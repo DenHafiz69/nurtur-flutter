@@ -68,18 +68,32 @@
     // Ignore storage errors in private browsing contexts
   }
 
+  function applyTheme(nextTheme) {
+    html.setAttribute('data-theme', nextTheme);
+    const matchingInput = document.querySelector(
+      `input[name="theme"][value="${nextTheme}"]`
+    );
+    if (matchingInput) matchingInput.checked = true;
+    try {
+      window.localStorage.setItem('nurtur-theme', nextTheme);
+    } catch (_) {
+      // Ignore storage errors
+    }
+    const stage = document.querySelector('.device-stage');
+    pulseElement(stage);
+  }
+
   document.querySelectorAll('input[name="theme"]').forEach((input) => {
-    input.addEventListener('change', () => {
-      html.setAttribute('data-theme', input.value);
-      try {
-        window.localStorage.setItem('nurtur-theme', input.value);
-      } catch (_) {
-        // Ignore storage errors
-      }
-      const stage = document.querySelector('.device-stage');
-      pulseElement(stage);
-    });
+    input.addEventListener('change', () => applyTheme(input.value));
   });
+
+  const btnDeviceTheme = document.getElementById('btn-device-theme');
+  if (btnDeviceTheme) {
+    btnDeviceTheme.addEventListener('click', () => {
+      const current = html.getAttribute('data-theme') === 'night' ? 'night' : 'day';
+      applyTheme(current === 'night' ? 'day' : 'night');
+    });
+  }
 
   // Mock store buttons
   document.querySelectorAll('[data-store]').forEach((btn) => {
@@ -94,8 +108,16 @@
   const timerSub = document.getElementById('timer-sub');
   const statusText = document.getElementById('preview-status-text');
   const statFeed = document.getElementById('stat-feed');
+  const statFeedSub = document.getElementById('stat-feed-sub');
   const statDiaper = document.getElementById('stat-diaper');
+  const statDiaperSub = document.getElementById('stat-diaper-sub');
   const statSleep = document.getElementById('stat-sleep');
+  const statSleepSub = document.getElementById('stat-sleep-sub');
+  const tileSleep = document.getElementById('tile-sleep');
+  const bfCount = document.getElementById('bf-count');
+  const bfTotal = document.getElementById('bf-total');
+  const bfLeft = document.getElementById('bf-left');
+  const bfRight = document.getElementById('bf-right');
   const btnLeft = document.getElementById('btn-left');
   const btnRight = document.getElementById('btn-right');
   const btnStop = document.getElementById('btn-stop');
@@ -106,6 +128,9 @@
   let elapsedBefore = 0;
   let tickInterval = null;
   let isSleeping = false;
+  let demoFeedCount = 2;
+  let demoLeftMin = 5;
+  let demoRightMin = 6;
 
   function formatDuration(totalSeconds) {
     const mins = Math.floor(totalSeconds / 60);
@@ -133,8 +158,9 @@
     btnRight.classList.toggle('is-active', side === 'Right');
     btnStop.hidden = false;
     timerSub.textContent = `Nursing on ${side} side`;
-    statusText.textContent = `Active: ${side} side`;
-    statFeed.textContent = 'Nursing now';
+    statusText.textContent = `Nursing now · ${side} side`;
+    statFeed.textContent = 'Nursing';
+    if (statFeedSub) statFeedSub.textContent = `${side} side`;
     pulseElement(statFeed.closest('.status-tile'));
     clearInterval(tickInterval);
     renderTimer();
@@ -155,7 +181,12 @@
 
     btnStop.addEventListener('click', () => {
       clearInterval(tickInterval);
-      const nextSide = activeSide === 'Left' ? 'Right' : 'Left';
+      const finishedSide = activeSide || 'Left';
+      const nextSide = finishedSide === 'Left' ? 'Right' : 'Left';
+      const runningSecs = startedAt
+        ? Math.floor((Date.now() - startedAt) / 1000)
+        : 0;
+      const loggedMin = Math.max(1, Math.round((elapsedBefore + runningSecs) / 60));
       activeSide = null;
       startedAt = null;
       elapsedBefore = 0;
@@ -164,8 +195,20 @@
       btnStop.hidden = true;
       timerDisplay.textContent = '00:00';
       timerSub.textContent = `Saved locally. Start on ${nextSide} next.`;
-      statusText.textContent = `Ready on ${nextSide} next`;
+      statusText.textContent = `Last: ${finishedSide} · Just now`;
       statFeed.textContent = 'Just now';
+      if (statFeedSub) statFeedSub.textContent = `${finishedSide} side`;
+
+      demoFeedCount += 1;
+      if (finishedSide === 'Left') {
+        demoLeftMin += loggedMin;
+      } else {
+        demoRightMin += loggedMin;
+      }
+      if (bfCount) bfCount.textContent = String(demoFeedCount);
+      if (bfLeft) bfLeft.textContent = `${demoLeftMin}m`;
+      if (bfRight) bfRight.textContent = `${demoRightMin}m`;
+      if (bfTotal) bfTotal.textContent = `${demoLeftMin + demoRightMin}m`;
       pulseElement(statFeed.closest('.status-tile'));
       showToast('Feed logged locally in SQLite.');
     });
@@ -176,7 +219,8 @@
     document.querySelectorAll('[data-diaper]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const kind = btn.getAttribute('data-diaper');
-        statDiaper.textContent = `${kind}, just now`;
+        statDiaper.textContent = 'Just now';
+        if (statDiaperSub) statDiaperSub.textContent = kind;
         pulseElement(statDiaper.closest('.status-tile'));
         showToast(`${kind} diaper logged. Undo available for 8 seconds in the app.`);
       });
@@ -189,7 +233,11 @@
       isSleeping = !isSleeping;
       btnSleep.classList.toggle('is-active', isSleeping);
       btnSleep.textContent = isSleeping ? 'Wake up' : 'Start sleep';
-      statSleep.textContent = isSleeping ? 'Sleeping now' : 'Just woke up';
+      statSleep.textContent = isSleeping ? 'Sleeping' : 'Awake';
+      if (statSleepSub) {
+        statSleepSub.textContent = isSleeping ? 'Just started' : 'Just woke up';
+      }
+      if (tileSleep) tileSleep.classList.toggle('is-sleeping', isSleeping);
       pulseElement(statSleep.closest('.status-tile'));
       showToast(isSleeping ? 'Sleep timer started.' : 'Sleep session saved locally.');
     });

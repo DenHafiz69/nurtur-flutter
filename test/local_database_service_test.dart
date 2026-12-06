@@ -120,7 +120,7 @@ void main() {
   });
 
   test('tracks app version and unread changelog state in SQLite', () async {
-    expect(AppChangelog.currentVersion, '0.1.2');
+    expect(AppChangelog.currentVersion, '0.1.3');
     expect(AppChangelog.releases.first.version, AppChangelog.currentVersion);
 
     final vm = AppViewModel(settingsRepository: settingsRepo);
