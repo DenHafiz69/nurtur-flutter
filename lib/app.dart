@@ -1,0 +1,48 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:go_router/go_router.dart';
+
+import 'ui/core/router/app_router.dart';
+import 'ui/core/theme/nurtur_theme.dart';
+import 'ui/features/app_state/app_view_model.dart';
+
+class NurturApp extends StatefulWidget {
+  const NurturApp({required this.appViewModel, super.key});
+
+  final AppViewModel appViewModel;
+
+  @override
+  State<NurturApp> createState() => _NurturAppState();
+}
+
+class _NurturAppState extends State<NurturApp> {
+  late final GoRouter _router;
+
+  @override
+  void initState() {
+    super.initState();
+    _router = createAppRouter(widget.appViewModel);
+  }
+
+  @override
+  void dispose() {
+    _router.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: widget.appViewModel,
+      builder: (context, _) {
+        return MaterialApp.router(
+          title: 'Nurtur',
+          debugShowCheckedModeBanner: false,
+          theme: NurturTheme.light(),
+          darkTheme: NurturTheme.dark(),
+          themeMode: widget.appViewModel.settings.theme.themeMode,
+          routerConfig: _router,
+        );
+      },
+    );
+  }
+}
