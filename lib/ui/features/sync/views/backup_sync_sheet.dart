@@ -74,31 +74,10 @@ class _BackupSyncSheetState extends State<_BackupSyncSheet> {
   }
 
   Future<void> _promptRestoreJson() async {
-    final pasteController = TextEditingController();
     final jsonText = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Restore from JSON backup'),
-        content: TextField(
-          controller: pasteController,
-          maxLines: 6,
-          decoration: const InputDecoration(
-            hintText: 'Paste Nurtur JSON backup contents here',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(pasteController.text),
-            child: const Text('Restore'),
-          ),
-        ],
-      ),
+      builder: (_) => const _RestoreJsonDialog(),
     );
-    pasteController.dispose();
     if (jsonText == null || jsonText.trim().isEmpty || !mounted) return;
 
     try {
@@ -254,6 +233,47 @@ class _BackupSyncSheetState extends State<_BackupSyncSheet> {
           ),
         );
       },
+    );
+  }
+}
+
+class _RestoreJsonDialog extends StatefulWidget {
+  const _RestoreJsonDialog();
+
+  @override
+  State<_RestoreJsonDialog> createState() => _RestoreJsonDialogState();
+}
+
+class _RestoreJsonDialogState extends State<_RestoreJsonDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Restore from JSON backup'),
+      content: TextField(
+        controller: _controller,
+        maxLines: 6,
+        decoration: const InputDecoration(
+          hintText: 'Paste Nurtur JSON backup contents here',
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(_controller.text),
+          child: const Text('Restore'),
+        ),
+      ],
     );
   }
 }

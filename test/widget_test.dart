@@ -151,10 +151,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('Nursed'), findsOneWidget);
 
-      // Navigate to Settings tab
+      // Navigate to Settings tab & test Edit baby name -> Cancel (no dispose crash)
       await tester.tap(find.text('Settings'));
       await tester.pumpAndSettle();
       expect(find.text('Companion mascot'), findsOneWidget);
+      await tester.tap(find.byTooltip('Edit baby name'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
       await tester.scrollUntilVisible(find.text('Open Source'), 200);
       expect(find.text('Open Source'), findsOneWidget);
     },

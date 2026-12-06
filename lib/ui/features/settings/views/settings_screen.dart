@@ -29,31 +29,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _isExporting = false;
 
   Future<void> _editBabyName(String currentName) async {
-    final controller = TextEditingController(text: currentName);
     final updated = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Baby name'),
-        content: TextField(
-          controller: controller,
-          maxLength: 40,
-          autofocus: true,
-          textCapitalization: TextCapitalization.words,
-          decoration: const InputDecoration(counterText: ''),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(controller.text.trim()),
-            child: const Text('Save'),
-          ),
-        ],
-      ),
+      builder: (_) => _EditBabyNameDialog(initialName: currentName),
     );
-    controller.dispose();
     if (updated != null && updated.isNotEmpty) {
       await widget.appViewModel.setBabyName(updated);
     }
@@ -532,6 +511,55 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         );
       },
+    );
+  }
+}
+
+class _EditBabyNameDialog extends StatefulWidget {
+  const _EditBabyNameDialog({required this.initialName});
+
+  final String initialName;
+
+  @override
+  State<_EditBabyNameDialog> createState() => _EditBabyNameDialogState();
+}
+
+class _EditBabyNameDialogState extends State<_EditBabyNameDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialName);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Baby name'),
+      content: TextField(
+        controller: _controller,
+        maxLength: 40,
+        autofocus: true,
+        textCapitalization: TextCapitalization.words,
+        decoration: const InputDecoration(counterText: ''),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
+          child: const Text('Save'),
+        ),
+      ],
     );
   }
 }
