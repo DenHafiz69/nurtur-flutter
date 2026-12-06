@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/app_state/app_view_model.dart';
 import '../../features/quick_log/views/quick_log_sheet.dart';
+import '../../features/tracking/view_models/tracking_view_model.dart';
 import '../theme/nurtur_colors.dart';
 import 'dot_pattern_background.dart';
 
@@ -11,11 +12,13 @@ class ScaffoldWithNavBar extends StatelessWidget {
   const ScaffoldWithNavBar({
     required this.navigationShell,
     required this.appViewModel,
+    required this.trackingViewModel,
     super.key,
   });
 
   final StatefulNavigationShell navigationShell;
   final AppViewModel appViewModel;
+  final TrackingViewModel trackingViewModel;
 
   void _goBranch(int index) {
     navigationShell.goBranch(
@@ -29,7 +32,10 @@ class ScaffoldWithNavBar extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => QuickLogSheet(appViewModel: appViewModel),
+      builder: (context) => QuickLogSheet(
+        appViewModel: appViewModel,
+        trackingViewModel: trackingViewModel,
+      ),
     );
   }
 

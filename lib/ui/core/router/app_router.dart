@@ -6,10 +6,14 @@ import '../../features/history/views/history_screen.dart';
 import '../../features/home/views/home_screen.dart';
 import '../../features/onboarding/views/onboarding_screen.dart';
 import '../../features/settings/views/settings_screen.dart';
+import '../../features/tracking/view_models/tracking_view_model.dart';
 import '../../features/trends/views/trends_screen.dart';
 import '../widgets/scaffold_with_nav_bar.dart';
 
-GoRouter createAppRouter(AppViewModel appViewModel) {
+GoRouter createAppRouter(
+  AppViewModel appViewModel,
+  TrackingViewModel trackingViewModel,
+) {
   return GoRouter(
     initialLocation: '/home',
     refreshListenable: appViewModel,
@@ -33,6 +37,7 @@ GoRouter createAppRouter(AppViewModel appViewModel) {
           return ScaffoldWithNavBar(
             navigationShell: navigationShell,
             appViewModel: appViewModel,
+            trackingViewModel: trackingViewModel,
           );
         },
         branches: [
@@ -42,6 +47,7 @@ GoRouter createAppRouter(AppViewModel appViewModel) {
                 path: '/home',
                 builder: (context, state) => HomeScreen(
                   appViewModel: appViewModel,
+                  trackingViewModel: trackingViewModel,
                 ),
               ),
             ],
@@ -62,6 +68,7 @@ GoRouter createAppRouter(AppViewModel appViewModel) {
                 path: '/history',
                 builder: (context, state) => HistoryScreen(
                   appViewModel: appViewModel,
+                  trackingViewModel: trackingViewModel,
                 ),
               ),
             ],

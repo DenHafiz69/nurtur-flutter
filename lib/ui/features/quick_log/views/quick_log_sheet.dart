@@ -1,14 +1,22 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../domain/models/baby_profile.dart';
+import '../../../../domain/models/tracking_events.dart';
 import '../../../core/theme/nurtur_colors.dart';
 import '../../app_state/app_view_model.dart';
+import '../../tracking/view_models/tracking_view_model.dart';
+import 'event_form_sheet.dart';
 
 /// Unified Quick Log (+) bottom sheet adapting to feeding mode and trackers.
 class QuickLogSheet extends StatelessWidget {
-  const QuickLogSheet({required this.appViewModel, super.key});
+  const QuickLogSheet({
+    required this.appViewModel,
+    required this.trackingViewModel,
+    super.key,
+  });
 
   final AppViewModel appViewModel;
+  final TrackingViewModel trackingViewModel;
 
   @override
   Widget build(BuildContext context) {
@@ -19,16 +27,51 @@ class QuickLogSheet extends StatelessWidget {
 
     final actions = <_QuickLogEntry>[
       if (showNursing)
-        _QuickLogEntry('Nursing', Icons.child_care_rounded, colors.peach),
-      _QuickLogEntry('Diaper', Icons.water_drop_rounded, colors.butter),
-      _QuickLogEntry('Sleep', Icons.bedtime_rounded, colors.lilac),
+        _QuickLogEntry(
+          EventKind.feed,
+          'Nursing',
+          Icons.child_care_rounded,
+          colors.peach,
+        ),
+      _QuickLogEntry(
+        EventKind.diaper,
+        'Diaper',
+        Icons.water_drop_rounded,
+        colors.butter,
+      ),
+      _QuickLogEntry(
+        EventKind.sleep,
+        'Sleep',
+        Icons.bedtime_rounded,
+        colors.lilac,
+      ),
       if (showBottlesAndPump)
-        _QuickLogEntry('Bottle', Icons.local_drink_rounded, colors.sky),
+        _QuickLogEntry(
+          EventKind.bottle,
+          'Bottle',
+          Icons.local_drink_rounded,
+          colors.sky,
+        ),
       if (showBottlesAndPump)
-        _QuickLogEntry('Pump', Icons.opacity_rounded, colors.lilac),
+        _QuickLogEntry(
+          EventKind.pump,
+          'Pump',
+          Icons.opacity_rounded,
+          colors.lilac,
+        ),
       if (settings.trackSolids)
-        _QuickLogEntry('Solids', Icons.restaurant_rounded, colors.sage),
-      _QuickLogEntry('Growth', Icons.straighten_rounded, colors.surfaceSoft),
+        _QuickLogEntry(
+          EventKind.solid,
+          'Solids',
+          Icons.restaurant_rounded,
+          colors.sage,
+        ),
+      _QuickLogEntry(
+        EventKind.growth,
+        'Growth',
+        Icons.straighten_rounded,
+        colors.surfaceSoft,
+      ),
     ];
 
     return Container(
@@ -67,13 +110,14 @@ class QuickLogSheet extends StatelessWidget {
                 for (final action in actions)
                   InkWell(
                     onTap: () {
-                      Navigator.of(context).pop();
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            '${action.label} logging arrives in Phase 2.',
-                          ),
-                        ),
+                      final navigator = Navigator.of(context);
+                      final hostContext = navigator.context;
+                      navigator.pop();
+                      showEventFormSheet(
+                        context: hostContext,
+                        kind: action.kind,
+                        trackingViewModel: trackingViewModel,
+                        appViewModel: appViewModel,
                       );
                     },
                     borderRadius: BorderRadius.circular(18),
@@ -114,7 +158,8 @@ class QuickLogSheet extends StatelessWidget {
 }
 
 class _QuickLogEntry {
-  const _QuickLogEntry(this.label, this.icon, this.tint);
+  const _QuickLogEntry(this.kind, this.label, this.icon, this.tint);
+  final EventKind kind;
   final String label;
   final IconData icon;
   final Color tint;

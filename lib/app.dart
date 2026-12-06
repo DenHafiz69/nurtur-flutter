@@ -1,14 +1,20 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'ui/core/router/app_router.dart';
 import 'ui/core/theme/nurtur_theme.dart';
 import 'ui/features/app_state/app_view_model.dart';
+import 'ui/features/tracking/view_models/tracking_view_model.dart';
 
 class NurturApp extends StatefulWidget {
-  const NurturApp({required this.appViewModel, super.key});
+  const NurturApp({
+    required this.appViewModel,
+    required this.trackingViewModel,
+    super.key,
+  });
 
   final AppViewModel appViewModel;
+  final TrackingViewModel trackingViewModel;
 
   @override
   State<NurturApp> createState() => _NurturAppState();
@@ -20,7 +26,7 @@ class _NurturAppState extends State<NurturApp> {
   @override
   void initState() {
     super.initState();
-    _router = createAppRouter(widget.appViewModel);
+    _router = createAppRouter(widget.appViewModel, widget.trackingViewModel);
   }
 
   @override
