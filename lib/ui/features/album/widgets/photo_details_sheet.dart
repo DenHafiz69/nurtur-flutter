@@ -33,6 +33,7 @@ Future<PhotoDetailsDraft?> showPhotoDetailsSheet({
 }) {
   return showModalBottomSheet<PhotoDetailsDraft>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     builder: (_) => _PhotoDetailsSheet(

@@ -13,6 +13,7 @@ Future<void> showPeriodFormSheet({
 }) {
   return showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     builder: (_) => PeriodFormSheet(viewModel: viewModel, editing: editing),

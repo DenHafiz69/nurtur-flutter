@@ -8,6 +8,12 @@ All notable changes to **Nurtur** are documented in this file and bundled in-app
 
 ---
 
+## [0.1.1] - 2026-12-06
+
+### Fixed
+- **Modal Sheet FAB Overlap:** Opened edit and modal bottom sheets on the root navigator so the Home `+` button no longer overlaps sheet action buttons such as `Save`.
+- **Feed End Time Sync:** Automatically adjusted the `Ended` timestamp in the Edit/Log Feed sheet to match `Started + Left + Right` minutes when opening, editing, or saving.
+
 ## [0.1.0] - 2026-12-06
 
 ### Added

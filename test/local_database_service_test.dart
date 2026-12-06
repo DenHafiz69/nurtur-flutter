@@ -119,9 +119,8 @@ void main() {
     expect(vm.settings.theme, AppThemePreference.night);
   });
 
-  test('tracks app version v0.1.0 and unread changelog state in SQLite',
-      () async {
-    expect(AppChangelog.currentVersion, '0.1.0');
+  test('tracks app version and unread changelog state in SQLite', () async {
+    expect(AppChangelog.currentVersion, '0.1.1');
     expect(AppChangelog.releases.first.version, AppChangelog.currentVersion);
 
     final vm = AppViewModel(settingsRepository: settingsRepo);
@@ -132,6 +131,6 @@ void main() {
     expect(vm.hasUnreadChangelog, isFalse);
 
     final reloaded = await settingsRepo.loadSettings();
-    expect(reloaded.lastSeenVersion, '0.1.0');
+    expect(reloaded.lastSeenVersion, AppChangelog.currentVersion);
   });
 }

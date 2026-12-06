@@ -100,6 +100,7 @@ class QuickLogSheet extends StatelessWidget {
 
     showModalBottomSheet<void>(
       context: hostContext,
+      useRootNavigator: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) {
         final colors = ctx.nurturColors;

@@ -18,6 +18,7 @@ Future<void> showEventFormSheet({
 }) {
   return showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     builder: (_) => EventFormSheet(
@@ -144,6 +145,7 @@ class _EventFormSheetState extends State<EventFormSheet> {
             f.durationForSide(FeedSide.left).inMinutes.toString();
         _rightMinController.text =
             f.durationForSide(FeedSide.right).inMinutes.toString();
+        _syncFeedEndTimeWithMinutes();
         _lastSide = f.lastSide;
         _notesController.text = f.notes;
       case EventKind.diaper:
@@ -223,6 +225,16 @@ class _EventFormSheetState extends State<EventFormSheet> {
     super.dispose();
   }
 
+  void _syncFeedEndTimeWithMinutes() {
+    if (widget.kind != EventKind.feed) return;
+    final left = int.tryParse(_leftMinController.text.trim()) ?? 0;
+    final right = int.tryParse(_rightMinController.text.trim()) ?? 0;
+    final totalMinutes = left + right;
+    if (left >= 0 && right >= 0 && totalMinutes > 0) {
+      _endTime = _primaryTime.add(Duration(minutes: totalMinutes));
+    }
+  }
+
   Future<void> _pickDateTime({required bool isEnd}) async {
     final base = isEnd ? _endTime : _primaryTime;
     final now = DateTime.now();
@@ -250,6 +262,7 @@ class _EventFormSheetState extends State<EventFormSheet> {
         _endTime = combined;
       } else {
         _primaryTime = combined;
+        _syncFeedEndTimeWithMinutes();
       }
       _errorText = null;
     });
@@ -275,6 +288,7 @@ class _EventFormSheetState extends State<EventFormSheet> {
     try {
       switch (widget.kind) {
         case EventKind.feed:
+          _syncFeedEndTimeWithMinutes();
           await vm.saveManualOrEditFeed(
             id: editId,
             startedAt: _primaryTime,
@@ -474,6 +488,7 @@ class _EventFormSheetState extends State<EventFormSheet> {
                   widget.kind == EventKind.sleep) ...[
                 const SizedBox(height: 10),
                 _DateTimeRow(
+                  key: const Key('event_form_ended_row'),
                   label: 'Ended',
                   value: _endTime,
                   onTap: () => _pickDateTime(isEnd: true),
@@ -543,17 +558,27 @@ class _EventFormSheetState extends State<EventFormSheet> {
             children: [
               Expanded(
                 child: TextField(
+                  key: const Key('feed_left_minutes_field'),
                   controller: _leftMinController,
                   keyboardType: TextInputType.number,
                   decoration: const InputDecoration(labelText: 'Left (min)'),
+                  onChanged: (_) => setState(() {
+                    _syncFeedEndTimeWithMinutes();
+                    _errorText = null;
+                  }),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: TextField(
+                  key: const Key('feed_right_minutes_field'),
                   controller: _rightMinController,
                   keyboardType: TextInputType.number,
                   decoration: const InputDecoration(labelText: 'Right (min)'),
+                  onChanged: (_) => setState(() {
+                    _syncFeedEndTimeWithMinutes();
+                    _errorText = null;
+                  }),
                 ),
               ),
             ],
@@ -755,6 +780,7 @@ class _DateTimeRow extends StatelessWidget {
     required this.label,
     required this.value,
     required this.onTap,
+    super.key,
   });
 
   final String label;
