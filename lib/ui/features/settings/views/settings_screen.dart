@@ -198,42 +198,70 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     children: [
                       Text('Appearance', style: textTheme.titleMedium),
                       const SizedBox(height: 10),
-                      SegmentedButton<AppThemePreference>(
-                        segments: const [
-                          ButtonSegment(
-                            value: AppThemePreference.system,
-                            label: Text('System'),
-                          ),
-                          ButtonSegment(
-                            value: AppThemePreference.day,
-                            label: Text('Day'),
-                          ),
-                          ButtonSegment(
-                            value: AppThemePreference.night,
-                            label: Text('Night'),
-                          ),
-                        ],
-                        selected: {settings.theme},
-                        onSelectionChanged: (s) =>
-                            widget.appViewModel.setTheme(s.first),
+                      SizedBox(
+                        width: double.infinity,
+                        child: SegmentedButton<AppThemePreference>(
+                          showSelectedIcon: false,
+                          segments: const [
+                            ButtonSegment(
+                              value: AppThemePreference.system,
+                              label: Text(
+                                'System',
+                                maxLines: 1,
+                                softWrap: false,
+                              ),
+                            ),
+                            ButtonSegment(
+                              value: AppThemePreference.day,
+                              label: Text(
+                                'Day',
+                                maxLines: 1,
+                                softWrap: false,
+                              ),
+                            ),
+                            ButtonSegment(
+                              value: AppThemePreference.night,
+                              label: Text(
+                                'Night',
+                                maxLines: 1,
+                                softWrap: false,
+                              ),
+                            ),
+                          ],
+                          selected: {settings.theme},
+                          onSelectionChanged: (s) =>
+                              widget.appViewModel.setTheme(s.first),
+                        ),
                       ),
                       const SizedBox(height: 16),
                       Text('Companion mascot', style: textTheme.titleMedium),
                       const SizedBox(height: 10),
-                      SegmentedButton<MascotKind>(
-                        segments: const [
-                          ButtonSegment(
-                            value: MascotKind.pip,
-                            label: Text('Pip'),
-                          ),
-                          ButtonSegment(
-                            value: MascotKind.miko,
-                            label: Text('Miko'),
-                          ),
-                        ],
-                        selected: {profile?.mascot ?? MascotKind.pip},
-                        onSelectionChanged: (s) =>
-                            widget.appViewModel.setMascot(s.first),
+                      SizedBox(
+                        width: double.infinity,
+                        child: SegmentedButton<MascotKind>(
+                          showSelectedIcon: false,
+                          segments: const [
+                            ButtonSegment(
+                              value: MascotKind.pip,
+                              label: Text(
+                                'Pip',
+                                maxLines: 1,
+                                softWrap: false,
+                              ),
+                            ),
+                            ButtonSegment(
+                              value: MascotKind.miko,
+                              label: Text(
+                                'Miko',
+                                maxLines: 1,
+                                softWrap: false,
+                              ),
+                            ),
+                          ],
+                          selected: {profile?.mascot ?? MascotKind.pip},
+                          onSelectionChanged: (s) =>
+                              widget.appViewModel.setMascot(s.first),
+                        ),
                       ),
                     ],
                   ),
@@ -311,24 +339,40 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     children: [
                       Text('Feeding & Trackers', style: textTheme.titleMedium),
                       const SizedBox(height: 10),
-                      SegmentedButton<FeedingMode>(
-                        segments: const [
-                          ButtonSegment(
-                            value: FeedingMode.direct,
-                            label: Text('Direct'),
-                          ),
-                          ButtonSegment(
-                            value: FeedingMode.hybrid,
-                            label: Text('Hybrid'),
-                          ),
-                          ButtonSegment(
-                            value: FeedingMode.exclusivePump,
-                            label: Text('Pump'),
-                          ),
-                        ],
-                        selected: {settings.feedingMode},
-                        onSelectionChanged: (s) =>
-                            widget.appViewModel.setFeedingMode(s.first),
+                      SizedBox(
+                        width: double.infinity,
+                        child: SegmentedButton<FeedingMode>(
+                          showSelectedIcon: false,
+                          segments: const [
+                            ButtonSegment(
+                              value: FeedingMode.direct,
+                              label: Text(
+                                'Direct',
+                                maxLines: 1,
+                                softWrap: false,
+                              ),
+                            ),
+                            ButtonSegment(
+                              value: FeedingMode.hybrid,
+                              label: Text(
+                                'Hybrid',
+                                maxLines: 1,
+                                softWrap: false,
+                              ),
+                            ),
+                            ButtonSegment(
+                              value: FeedingMode.exclusivePump,
+                              label: Text(
+                                'Pump',
+                                maxLines: 1,
+                                softWrap: false,
+                              ),
+                            ),
+                          ],
+                          selected: {settings.feedingMode},
+                          onSelectionChanged: (s) =>
+                              widget.appViewModel.setFeedingMode(s.first),
+                        ),
                       ),
                       const SizedBox(height: 14),
                       Row(
