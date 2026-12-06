@@ -14,13 +14,26 @@ class TrackingViewModel extends ChangeNotifier {
     required this._repository,
     required this._appViewModel,
     PlatformBridgeService? platformBridge,
-  })  : _platformBridge = platformBridge ?? PlatformBridgeService();
+  })  : _platformBridge = platformBridge ?? PlatformBridgeService(),
+        _lastFeedAlertMinutes = _appViewModel.settings.feedAlertMinutes {
+    _appViewModel.addListener(_onAppSettingsChanged);
+  }
 
   static const int _pageSize = 25;
 
   final TrackingRepository _repository;
   final AppViewModel _appViewModel;
   final PlatformBridgeService _platformBridge;
+  int _lastFeedAlertMinutes;
+
+  void _onAppSettingsChanged() {
+    final nextMinutes = _appViewModel.settings.feedAlertMinutes;
+    if (nextMinutes == _lastFeedAlertMinutes) return;
+    _lastFeedAlertMinutes = nextMinutes;
+    if (_summary.activeFeed != null) {
+      unawaited(_syncPlatformHooks());
+    }
+  }
 
   HomeStatusSummary _summary = const HomeStatusSummary();
   HomeStatusSummary get summary => _summary;
@@ -66,18 +79,26 @@ class TrackingViewModel extends ChangeNotifier {
     final activeFeed = _summary.activeFeed;
     final activeSleep = _summary.activeSleep;
     if (activeFeed != null && !activeFeed.isPaused) {
-      final sideLabel = activeFeed.activeSide?.label ?? activeFeed.lastSide.label;
+      final currentSide = activeFeed.activeSide ?? activeFeed.lastSide;
+      final sideLabel = currentSide.label;
       await _platformBridge.updateLiveTimer(
         kind: 'feed',
         title: 'Nursing ($sideLabel)',
         subtitle: 'Active timer in Nurtur',
         startedAtUtc: activeFeed.startedAt,
       );
-      final segStart = activeFeed.openSegment?.startedAt ?? activeFeed.startedAt;
-      await _platformBridge.scheduleFeedAlert(
-        segmentStartedAtUtc: segStart,
-        alertMinutes: _appViewModel.settings.feedAlertMinutes,
-      );
+      final alertMinutes = _appViewModel.settings.feedAlertMinutes;
+      final elapsedOnSide = activeFeed.durationForSide(currentSide);
+      final remaining = Duration(minutes: alertMinutes) - elapsedOnSide;
+      if (alertMinutes > 0 && remaining > Duration.zero) {
+        await _platformBridge.scheduleFeedAlert(
+          fireAtUtc: DateTime.now().toUtc().add(remaining),
+          alertMinutes: alertMinutes,
+          sideLabel: sideLabel,
+        );
+      } else {
+        await _platformBridge.cancelFeedAlert();
+      }
     } else if (activeSleep != null) {
       await _platformBridge.cancelFeedAlert();
       await _platformBridge.updateLiveTimer(
@@ -403,6 +424,7 @@ class TrackingViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    _appViewModel.removeListener(_onAppSettingsChanged);
     _ticker?.cancel();
     super.dispose();
   }

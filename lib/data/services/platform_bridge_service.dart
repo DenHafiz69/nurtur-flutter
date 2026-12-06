@@ -1,7 +1,21 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../../domain/models/tracking_events.dart';
 import '../../domain/utils/tracking_formatters.dart';
+
+@immutable
+class AlertPermissionStatus {
+  const AlertPermissionStatus({
+    this.notificationsGranted = true,
+    this.exactAlarmsGranted = true,
+  });
+
+  final bool notificationsGranted;
+  final bool exactAlarmsGranted;
+
+  bool get allGranted => notificationsGranted && exactAlarmsGranted;
+}
 
 /// Bridges Flutter to lightweight native Android/iOS capabilities:
 /// - Ongoing Chronometer Notification (Android) / Live Activity (iOS)
@@ -44,20 +58,20 @@ class PlatformBridgeService {
   }
 
   Future<void> scheduleFeedAlert({
-    required DateTime segmentStartedAtUtc,
+    required DateTime fireAtUtc,
     required int alertMinutes,
+    required String sideLabel,
   }) async {
-    if (alertMinutes <= 0) {
+    final targetUtc = fireAtUtc.toUtc();
+    if (alertMinutes <= 0 || !targetUtc.isAfter(DateTime.now().toUtc())) {
       await cancelFeedAlert();
       return;
     }
     try {
-      final fireAt = segmentStartedAtUtc
-          .toUtc()
-          .add(Duration(minutes: alertMinutes));
       await _channel.invokeMethod<void>('scheduleFeedAlert', {
-        'fireAtEpochMs': fireAt.millisecondsSinceEpoch,
+        'fireAtEpochMs': targetUtc.millisecondsSinceEpoch,
         'minutes': alertMinutes,
+        'side': sideLabel,
       });
     } on MissingPluginException {
       // No-op in tests.
@@ -69,6 +83,33 @@ class PlatformBridgeService {
   Future<void> cancelFeedAlert() async {
     try {
       await _channel.invokeMethod<void>('cancelFeedAlert');
+    } on MissingPluginException {
+      // No-op in tests.
+    } on PlatformException {
+      // Non-fatal.
+    }
+  }
+
+  Future<AlertPermissionStatus> getAlertPermissionStatus() async {
+    try {
+      final raw = await _channel.invokeMapMethod<String, dynamic>(
+        'getAlertPermissionStatus',
+      );
+      if (raw == null) return const AlertPermissionStatus();
+      return AlertPermissionStatus(
+        notificationsGranted: raw['notificationsGranted'] as bool? ?? true,
+        exactAlarmsGranted: raw['exactAlarmsGranted'] as bool? ?? true,
+      );
+    } on MissingPluginException {
+      return const AlertPermissionStatus();
+    } on PlatformException {
+      return const AlertPermissionStatus();
+    }
+  }
+
+  Future<void> requestAlertPermissions() async {
+    try {
+      await _channel.invokeMethod<void>('requestAlertPermissions');
     } on MissingPluginException {
       // No-op in tests.
     } on PlatformException {
