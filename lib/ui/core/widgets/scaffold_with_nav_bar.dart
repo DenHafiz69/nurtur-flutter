@@ -49,16 +49,18 @@ class ScaffoldWithNavBar extends StatelessWidget {
         final isDemo = appViewModel.settings.isDemoMode;
         return Scaffold(
           backgroundColor: colors.bg,
-          floatingActionButton: FloatingActionButton(
-            key: const Key('quick_log_fab'),
-            onPressed: () => _openQuickLog(context),
-            tooltip: 'Quick log',
-            backgroundColor: colors.coral,
-            foregroundColor: colors.onCoral,
-            elevation: 3,
-            shape: const CircleBorder(),
-            child: const Icon(Icons.add_rounded, size: 30),
-          ),
+          floatingActionButton: navigationShell.currentIndex == 0
+              ? FloatingActionButton(
+                  key: const Key('quick_log_fab'),
+                  onPressed: () => _openQuickLog(context),
+                  tooltip: 'Quick log',
+                  backgroundColor: colors.coral,
+                  foregroundColor: colors.onCoral,
+                  elevation: 3,
+                  shape: const CircleBorder(),
+                  child: const Icon(Icons.add_rounded, size: 30),
+                )
+              : null,
           body: DotPatternBackground(
             child: Column(
               children: [

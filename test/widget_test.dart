@@ -143,10 +143,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(appViewModel.settings.theme, AppThemePreference.night);
 
-      // Navigate to History tab and verify Nursing event is listed
+      // Navigate to History tab, expand Today, and verify Nursed event is listed
       await tester.tap(find.text('History'));
       await tester.pumpAndSettle();
-      expect(find.text('Nursing (Left)'), findsOneWidget);
+      expect(find.text('Every feed, diaper, and sleep.'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('history_day_header_Today')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Nursed'), findsOneWidget);
 
       // Navigate to Settings tab
       await tester.tap(find.text('Settings'));
