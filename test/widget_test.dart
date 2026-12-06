@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nurtur/app.dart';
+import 'package:nurtur/data/repositories/period_repository.dart';
 import 'package:nurtur/data/repositories/settings_repository.dart';
 import 'package:nurtur/data/repositories/tracking_repository.dart';
 import 'package:nurtur/data/services/local_database_service.dart';
@@ -8,17 +9,19 @@ import 'package:nurtur/domain/models/baby_profile.dart';
 import 'package:nurtur/domain/models/tracking_events.dart';
 import 'package:nurtur/ui/features/app_state/app_view_model.dart';
 import 'package:nurtur/ui/features/tracking/view_models/tracking_view_model.dart';
+import 'package:nurtur/ui/features/trends/view_models/trends_view_model.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
   sqfliteFfiInit();
 
   testWidgets(
-    'onboarding -> demo mode -> quick log diaper & nursing -> history filter',
+    'onboarding -> demo mode -> quick log -> history -> trends & settings',
     (tester) async {
       late LocalDatabaseService dbService;
       late AppViewModel appViewModel;
       late TrackingViewModel trackingViewModel;
+      late TrendsViewModel trendsViewModel;
 
       await tester.runAsync(() async {
         dbService = LocalDatabaseService(
@@ -27,16 +30,24 @@ void main() {
         );
         final settingsRepo = SettingsRepository(databaseService: dbService);
         final trackingRepo = TrackingRepository(databaseService: dbService);
+        final periodRepo = PeriodRepository(databaseService: dbService);
         appViewModel = AppViewModel(settingsRepository: settingsRepo);
         await appViewModel.initialize();
         trackingViewModel = TrackingViewModel(
           repository: trackingRepo,
           appViewModel: appViewModel,
         );
+        trendsViewModel = TrendsViewModel(
+          trackingRepository: trackingRepo,
+          periodRepository: periodRepo,
+          appViewModel: appViewModel,
+        );
         await trackingViewModel.refreshAll();
+        await trendsViewModel.refresh();
       });
       addTearDown(() async {
         trackingViewModel.dispose();
+        trendsViewModel.dispose();
         await tester.runAsync(dbService.close);
       });
 
@@ -44,6 +55,7 @@ void main() {
         NurturApp(
           appViewModel: appViewModel,
           trackingViewModel: trackingViewModel,
+          trendsViewModel: trendsViewModel,
         ),
       );
       await tester.pumpAndSettle();

@@ -1133,6 +1133,80 @@ class TrackingRepository {
     return recent.where((e) => !e.timestamp.isBefore(dayStartUtc)).toList();
   }
 
+  /// Fetches domain records within the trailing [days] window (plus all growth
+  /// measurements for the full WHO curve).
+  Future<({
+    List<FeedRecord> feeds,
+    List<SleepRecord> sleeps,
+    List<DiaperRecord> diapers,
+    List<BottleRecord> bottles,
+    List<PumpRecord> pumps,
+    List<SolidRecord> solids,
+    List<GrowthRecord> growth,
+  })> getRangeData({required int days}) async {
+    final db = await _databaseService.database;
+    final cutoffUtc = _nowUtc().subtract(Duration(days: days + 1));
+    final cutoffIso = TrackingFormatters.toUtcIso(cutoffUtc);
+
+    final feedRows = await db.query(
+      'feeds',
+      where: 'account_id = ? AND deleted_at IS NULL AND started_at >= ?',
+      whereArgs: [localAccountId, cutoffIso],
+      orderBy: 'started_at DESC',
+    );
+    final feeds = <FeedRecord>[];
+    for (final row in feedRows) {
+      feeds.add(await _hydrateFeed(db, row));
+    }
+
+    final sleepRows = await db.query(
+      'sleeps',
+      where: 'account_id = ? AND deleted_at IS NULL AND started_at >= ?',
+      whereArgs: [localAccountId, cutoffIso],
+      orderBy: 'started_at DESC',
+    );
+    final diaperRows = await db.query(
+      'diapers',
+      where: 'account_id = ? AND deleted_at IS NULL AND logged_at >= ?',
+      whereArgs: [localAccountId, cutoffIso],
+      orderBy: 'logged_at DESC',
+    );
+    final bottleRows = await db.query(
+      'bottles',
+      where: 'account_id = ? AND deleted_at IS NULL AND logged_at >= ?',
+      whereArgs: [localAccountId, cutoffIso],
+      orderBy: 'logged_at DESC',
+    );
+    final pumpRows = await db.query(
+      'pumps',
+      where: 'account_id = ? AND deleted_at IS NULL AND logged_at >= ?',
+      whereArgs: [localAccountId, cutoffIso],
+      orderBy: 'logged_at DESC',
+    );
+    final solidRows = await db.query(
+      'solids',
+      where: 'account_id = ? AND deleted_at IS NULL AND logged_at >= ?',
+      whereArgs: [localAccountId, cutoffIso],
+      orderBy: 'logged_at DESC',
+    );
+    final growthRows = await db.query(
+      'growth',
+      where: 'account_id = ? AND deleted_at IS NULL',
+      whereArgs: [localAccountId],
+      orderBy: 'logged_at ASC',
+    );
+
+    return (
+      feeds: feeds,
+      sleeps: sleepRows.map(_mapSleep).toList(),
+      diapers: diaperRows.map(_mapDiaper).toList(),
+      bottles: bottleRows.map(_mapBottle).toList(),
+      pumps: pumpRows.map(_mapPump).toList(),
+      solids: solidRows.map(_mapSolid).toList(),
+      growth: growthRows.map(_mapGrowth).toList(),
+    );
+  }
+
   // ---------------------------------------------------------------------------
   // Helpers
   // ---------------------------------------------------------------------------

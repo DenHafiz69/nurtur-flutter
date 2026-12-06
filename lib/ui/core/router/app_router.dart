@@ -7,12 +7,14 @@ import '../../features/home/views/home_screen.dart';
 import '../../features/onboarding/views/onboarding_screen.dart';
 import '../../features/settings/views/settings_screen.dart';
 import '../../features/tracking/view_models/tracking_view_model.dart';
+import '../../features/trends/view_models/trends_view_model.dart';
 import '../../features/trends/views/trends_screen.dart';
 import '../widgets/scaffold_with_nav_bar.dart';
 
 GoRouter createAppRouter(
   AppViewModel appViewModel,
   TrackingViewModel trackingViewModel,
+  TrendsViewModel trendsViewModel,
 ) {
   return GoRouter(
     initialLocation: '/home',
@@ -79,6 +81,7 @@ GoRouter createAppRouter(
                 path: '/trends',
                 builder: (context, state) => TrendsScreen(
                   appViewModel: appViewModel,
+                  trendsViewModel: trendsViewModel,
                 ),
               ),
             ],

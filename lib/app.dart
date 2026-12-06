@@ -5,16 +5,19 @@ import 'ui/core/router/app_router.dart';
 import 'ui/core/theme/nurtur_theme.dart';
 import 'ui/features/app_state/app_view_model.dart';
 import 'ui/features/tracking/view_models/tracking_view_model.dart';
+import 'ui/features/trends/view_models/trends_view_model.dart';
 
 class NurturApp extends StatefulWidget {
   const NurturApp({
     required this.appViewModel,
     required this.trackingViewModel,
+    required this.trendsViewModel,
     super.key,
   });
 
   final AppViewModel appViewModel;
   final TrackingViewModel trackingViewModel;
+  final TrendsViewModel trendsViewModel;
 
   @override
   State<NurturApp> createState() => _NurturAppState();
@@ -26,7 +29,11 @@ class _NurturAppState extends State<NurturApp> {
   @override
   void initState() {
     super.initState();
-    _router = createAppRouter(widget.appViewModel, widget.trackingViewModel);
+    _router = createAppRouter(
+      widget.appViewModel,
+      widget.trackingViewModel,
+      widget.trendsViewModel,
+    );
   }
 
   @override
