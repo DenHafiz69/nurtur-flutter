@@ -18,12 +18,21 @@ class ChangelogRelease {
 /// Single in-app source of truth for Nurtur's version & bundled release notes.
 /// Keep in sync with `pubspec.yaml` and `CHANGELOG.md`.
 abstract final class AppChangelog {
-  static const String currentVersion = '0.1.0';
-  static const int buildNumber = 1;
+  static const String currentVersion = '0.1.1';
+  static const int buildNumber = 2;
 
   static String get displayVersion => 'v$currentVersion';
 
   static const List<ChangelogRelease> releases = [
+    ChangelogRelease(
+      version: '0.1.1',
+      date: '2026-12-06',
+      title: 'Edit sheet & feed timing fixes',
+      highlights: [
+        'Hid the floating + button behind edit and modal bottom sheets so it never overlaps Save.',
+        'Automatically synced Feed Ended time to match Started + Left + Right minutes.',
+      ],
+    ),
     ChangelogRelease(
       version: '0.1.0',
       date: '2026-12-06',
