@@ -45,10 +45,10 @@ class AppViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> toggleDayNight() async {
-    final next = _settings.theme == AppThemePreference.night
-        ? AppThemePreference.day
-        : AppThemePreference.night;
+  Future<void> toggleDayNight({bool? isCurrentlyDark}) async {
+    final darkNow =
+        isCurrentlyDark ?? (_settings.theme == AppThemePreference.night);
+    final next = darkNow ? AppThemePreference.day : AppThemePreference.night;
     await setTheme(next);
   }
 

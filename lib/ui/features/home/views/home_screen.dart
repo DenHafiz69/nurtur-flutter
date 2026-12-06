@@ -160,7 +160,8 @@ class HomeScreen extends StatelessWidget {
                     ),
                     IconButton(
                       key: const Key('home_theme_toggle'),
-                      onPressed: appViewModel.toggleDayNight,
+                      onPressed: () =>
+                          appViewModel.toggleDayNight(isCurrentlyDark: isNight),
                       tooltip: isNight
                           ? 'Switch to Day theme'
                           : 'Switch to Night theme',

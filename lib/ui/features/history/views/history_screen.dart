@@ -83,7 +83,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 NurturBabyHeader(
                   profile: settings.profile,
                   summary: summary,
-                  onToggleTheme: widget.appViewModel.toggleDayNight,
+                  onToggleTheme: () => widget.appViewModel.toggleDayNight(
+                    isCurrentlyDark:
+                        Theme.of(context).brightness == Brightness.dark,
+                  ),
                 ),
                 const SizedBox(height: 18),
                 Text('History', style: textTheme.headlineMedium),

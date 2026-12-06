@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nurtur/data/repositories/settings_repository.dart';
 import 'package:nurtur/data/services/local_database_service.dart';
 import 'package:nurtur/domain/models/baby_profile.dart';
+import 'package:nurtur/ui/features/app_state/app_view_model.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
@@ -99,5 +100,21 @@ void main() {
     );
     expect(profile.formattedAge(DateTime(2026, 12, 6)), '3 months, 12 days');
     expect(profile.formattedAge(DateTime(2026, 9, 7)), '14 days');
+  });
+
+  test('toggleDayNight switches immediately in 1 tap from system dark or light',
+      () async {
+    final vm = AppViewModel(settingsRepository: settingsRepo);
+    await vm.initialize();
+    expect(vm.settings.theme, AppThemePreference.system);
+
+    // System is currently dark -> 1 tap switches straight to Day
+    await vm.toggleDayNight(isCurrentlyDark: true);
+    expect(vm.settings.theme, AppThemePreference.day);
+
+    // Reset to system (currently light) -> 1 tap switches straight to Night
+    await vm.setTheme(AppThemePreference.system);
+    await vm.toggleDayNight(isCurrentlyDark: false);
+    expect(vm.settings.theme, AppThemePreference.night);
   });
 }
