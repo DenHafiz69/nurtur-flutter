@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../../data/services/export_service.dart';
+import '../../../../domain/data/app_changelog.dart';
 import '../../../../domain/models/baby_profile.dart';
 import '../../../core/theme/nurtur_colors.dart';
 import '../../../core/widgets/mascot_avatar.dart';
@@ -91,24 +92,104 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
-  void _showWhatsNew() {
-    showDialog<void>(
+  Future<void> _showWhatsNew() async {
+    await widget.appViewModel.markChangelogSeen();
+    if (!mounted) return;
+    final colors = context.nurturColors;
+    final textTheme = Theme.of(context).textTheme;
+
+    await showModalBottomSheet<void>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('What\'s New'),
-        content: const Text(
-          'Nurtur v1.0 (Local-First Flutter)\n\n'
-          '• 3 a.m. nursing timer, diapers, sleep, bottles, pumps, solids & growth\n'
-          '• Offline WHO Child Growth Standards curves & Mother\'s View cycle calendar\n'
-          '• Private on-device photo album with EXIF dates, GPS & hashtags\n'
-          '• 100% offline JSON, CSV, SQL & partitioned Photos ZIP exports',
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Container(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(ctx).size.height * 0.78,
         ),
-        actions: [
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Got it'),
+        decoration: BoxDecoration(
+          color: colors.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+          border: Border(top: BorderSide(color: colors.line)),
+        ),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+        child: SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: colors.line,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Text('Changelog', style: textTheme.headlineMedium),
+                  const Spacer(),
+                  Text(
+                    AppChangelog.displayVersion,
+                    style: textTheme.bodySmall?.copyWith(color: colors.coral),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Flexible(
+                child: ListView(
+                  shrinkWrap: true,
+                  children: [
+                    for (final release in AppChangelog.releases) ...[
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'v${release.version} · ${release.date}',
+                              style: textTheme.titleMedium?.copyWith(
+                                color: colors.coral,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(release.title, style: textTheme.bodySmall),
+                            const SizedBox(height: 8),
+                            for (final item in release.highlights)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 6),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text('• ', style: textTheme.bodyMedium),
+                                    Expanded(
+                                      child: Text(
+                                        item,
+                                        style: textTheme.bodyMedium,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              FilledButton(
+                onPressed: () => Navigator.of(ctx).pop(),
+                child: const Text('Got it'),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -489,10 +570,31 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       Row(
                         children: [
                           Text('Open Source', style: textTheme.titleMedium),
+                          const SizedBox(width: 8),
+                          Text(
+                            AppChangelog.displayVersion,
+                            style: textTheme.bodySmall,
+                          ),
                           const Spacer(),
                           TextButton(
                             onPressed: _showWhatsNew,
-                            child: const Text('What\'s New'),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (widget.appViewModel.hasUnreadChangelog) ...[
+                                  Container(
+                                    width: 7,
+                                    height: 7,
+                                    decoration: BoxDecoration(
+                                      color: colors.coral,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                ],
+                                const Text('What\'s New'),
+                              ],
+                            ),
                           ),
                         ],
                       ),

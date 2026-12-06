@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/settings_repository.dart';
+import '../../../domain/data/app_changelog.dart';
 import '../../../domain/models/baby_profile.dart';
 
 /// Root ViewModel managing onboarding status, theme, and local preferences.
@@ -111,6 +112,18 @@ class AppViewModel extends ChangeNotifier {
   Future<void> setGrowthUnit(GrowthUnit unit) async {
     await _settingsRepository.setGrowthUnit(unit);
     _settings = _settings.copyWith(growthUnit: unit);
+    notifyListeners();
+  }
+
+  bool get hasUnreadChangelog =>
+      _settings.lastSeenVersion != AppChangelog.currentVersion;
+
+  Future<void> markChangelogSeen() async {
+    if (!hasUnreadChangelog) return;
+    await _settingsRepository.setLastSeenVersion(AppChangelog.currentVersion);
+    _settings = _settings.copyWith(
+      lastSeenVersion: AppChangelog.currentVersion,
+    );
     notifyListeners();
   }
 }
