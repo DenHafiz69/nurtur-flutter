@@ -246,19 +246,7 @@
           '-=0.4'
         );
 
-      // 2. Subtle scrubbed depth on the preview stage as user scrolls down
-      gsap.to('.device-stage', {
-        y: -18,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '.hero',
-          start: 'top top',
-          end: 'bottom top',
-          scrub: 0.6,
-        },
-      });
-
-      // 3. Features section reveal
+      // 2. Features section reveal
       gsap.from('#features .section-head > *', {
         y: 22,
         opacity: 0,
