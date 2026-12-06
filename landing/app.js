@@ -121,6 +121,19 @@
     showToast(isSleeping ? 'Sleep timer started.' : 'Sleep session saved locally.');
   });
 
+  // Mascot switcher in preview card (Pip / Miko)
+  const btnMascot = document.getElementById('btn-mascot');
+  const previewMascotImg = document.getElementById('preview-mascot-img');
+  let activeMascot = 'pip';
+  if (btnMascot && previewMascotImg) {
+    btnMascot.addEventListener('click', () => {
+      activeMascot = activeMascot === 'pip' ? 'miko' : 'pip';
+      previewMascotImg.src = `assets/${activeMascot}.jpg`;
+      previewMascotImg.alt = activeMascot === 'pip' ? 'Pip mascot' : 'Miko calico cat mascot';
+      showToast(`Companion switched to ${activeMascot === 'pip' ? 'Pip' : 'Miko'}.`);
+    });
+  }
+
   // Feeding mode preview
   const modeDescriptions = {
     direct: 'Shows the Left and Right nursing timer, quick diaper actions, and sleep tracker. Bottles and pumping stay tucked away.',

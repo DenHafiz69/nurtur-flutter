@@ -14,16 +14,7 @@
   <header class="site-header" id="site-header">
     <div class="header-inner">
       <a class="brand" href="#top" aria-label="Nurtur home">
-        <svg class="brand-mark" width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-          <circle cx="18" cy="21" r="11" fill="var(--peach)" stroke="var(--ink)" stroke-width="2"/>
-          <path d="M18 10C18 6 22 3.5 26 4.5C25 8.5 22 10.5 18 10Z" fill="var(--sage)" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round"/>
-          <path d="M18 10C18 7 14.5 5 11.5 6C12.5 9 15 10.5 18 10Z" fill="var(--sage)" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round"/>
-          <circle cx="14.2" cy="20.2" r="1.4" fill="var(--ink)"/>
-          <circle cx="21.8" cy="20.2" r="1.4" fill="var(--ink)"/>
-          <circle cx="11.5" cy="22.8" r="2" fill="var(--coral-soft)"/>
-          <circle cx="24.5" cy="22.8" r="2" fill="var(--coral-soft)"/>
-          <path d="M15.8 23.2C16.8 24.4 19.2 24.4 20.2 23.2" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round"/>
-        </svg>
+        <img class="brand-mark-img" src="assets/pip.jpg" width="34" height="34" alt="">
         <span class="brand-name">Nurtur</span>
       </a>
 
@@ -68,16 +59,9 @@
         <div class="device-stage" aria-label="Interactive Nurtur home screen preview">
           <div class="device-topbar">
             <div class="device-baby">
-              <svg class="mascot-mini" width="38" height="38" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-                <circle cx="18" cy="21" r="11" fill="var(--peach)" stroke="var(--ink)" stroke-width="1.8"/>
-                <path d="M18 10C18 6 22 3.5 26 4.5C25 8.5 22 10.5 18 10Z" fill="var(--sage)" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round"/>
-                <path d="M18 10C18 7 14.5 5 11.5 6C12.5 9 15 10.5 18 10Z" fill="var(--sage)" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round"/>
-                <circle cx="14.2" cy="20.2" r="1.4" fill="var(--ink)"/>
-                <circle cx="21.8" cy="20.2" r="1.4" fill="var(--ink)"/>
-                <circle cx="11.5" cy="22.8" r="2" fill="var(--coral-soft)"/>
-                <circle cx="24.5" cy="22.8" r="2" fill="var(--coral-soft)"/>
-                <path d="M15.8 23.2C16.8 24.4 19.2 24.4 20.2 23.2" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round"/>
-              </svg>
+              <button type="button" class="mascot-toggle" id="btn-mascot" title="Switch companion between Pip and Miko" aria-label="Switch companion between Pip and Miko">
+                <img class="mascot-mini-img" id="preview-mascot-img" src="assets/pip.jpg" width="44" height="44" alt="Pip mascot">
+              </button>
               <div>
                 <p class="device-title">Milo</p>
                 <p class="device-meta">3 months, 12 days</p>
@@ -201,33 +185,14 @@
           <a class="primary-link-btn" href="https://github.com/DenHafiz69/nurtur-flutter" target="_blank" rel="noopener noreferrer">View source on GitHub</a>
         </div>
 
-        <div class="mascot-duo" aria-hidden="true">
+        <div class="mascot-duo">
           <figure class="mascot-figure">
-            <svg width="108" height="108" viewBox="0 0 120 120" fill="none">
-              <circle cx="60" cy="70" r="36" fill="var(--peach)" stroke="var(--ink)" stroke-width="3.5"/>
-              <path d="M60 34C60 20 74 12 87 15C84 29 73 36 60 34Z" fill="var(--sage)" stroke="var(--ink)" stroke-width="3.2" stroke-linejoin="round"/>
-              <path d="M60 34C60 23 48 16 37 19C40 30 49 36 60 34Z" fill="var(--sage)" stroke="var(--ink)" stroke-width="3.2" stroke-linejoin="round"/>
-              <circle cx="47" cy="67" r="4.2" fill="var(--ink)"/>
-              <circle cx="73" cy="67" r="4.2" fill="var(--ink)"/>
-              <circle cx="38" cy="76" r="6.5" fill="var(--coral-soft)"/>
-              <circle cx="82" cy="76" r="6.5" fill="var(--coral-soft)"/>
-              <path d="M52 77C56 82 64 82 68 77" stroke="var(--ink)" stroke-width="3.2" stroke-linecap="round"/>
-            </svg>
+            <img class="mascot-art" src="assets/pip.jpg" width="164" height="164" alt="Pip, the 3D pastel peach sprout mascot" loading="lazy">
             <figcaption>Pip</figcaption>
           </figure>
           <figure class="mascot-figure">
-            <svg width="108" height="108" viewBox="0 0 120 120" fill="none">
-              <path d="M30 48L24 22L48 34Z" fill="var(--lilac)" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round"/>
-              <path d="M90 48L96 22L72 34Z" fill="var(--lilac)" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round"/>
-              <circle cx="60" cy="68" r="35" fill="var(--lilac)" stroke="var(--ink)" stroke-width="3.5"/>
-              <circle cx="47" cy="65" r="4.2" fill="var(--ink)"/>
-              <circle cx="73" cy="65" r="4.2" fill="var(--ink)"/>
-              <circle cx="38" cy="74" r="6" fill="var(--coral-soft)"/>
-              <circle cx="82" cy="74" r="6" fill="var(--coral-soft)"/>
-              <path d="M56 73L60 76L64 73" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M22 68H32M22 76H31M88 68H98M89 76H98" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round"/>
-            </svg>
-            <figcaption>Cat</figcaption>
+            <img class="mascot-art" src="assets/miko.jpg" width="164" height="164" alt="Miko, the 3D calico cat mascot" loading="lazy">
+            <figcaption>Miko</figcaption>
           </figure>
         </div>
       </div>

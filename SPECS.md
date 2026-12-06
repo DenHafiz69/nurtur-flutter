@@ -54,9 +54,9 @@ Nurtur uses two themes: **Day** (warm cream & pastel) and **Night** (warm plum t
 - Both fonts should be bundled offline inside the app binary (OFL licensed).
 
 ### Mascot Companion
-Users choose between two vector mascots during onboarding or in Settings:
-- **`pip`** (default): Sprout mascot (`pip-body`, `pip-leaf`, `pip-cheek`).
-- **`cat`**: Soft nursery cat mascot.
+Users choose between two 3D clay/vinyl-style mascots during onboarding or in Settings:
+- **`pip`** (default): Pastel peach sprout mascot (`pip-body`, `pip-leaf`, `pip-cheek`).
+- **`miko`**: Soft calico cat mascot (warm cream fur with ginger-peach and plum-charcoal calico patches).
 
 Mascot states reflect live baby state (awake/idle, nursing, sleeping, empty state).
 
@@ -88,7 +88,7 @@ All creation and edit forms open in a **bottom sheet** (draggable dismiss handle
   - **Baby Name** (required, max 40 chars)
   - **Birth Date** (`YYYY-MM-DD`, required, not in the future, within the last 5 years; **immutable** after onboarding)
   - **Gender** (`girl` | `boy`, required — used for WHO growth percentile curves; **immutable** after onboarding)
-  - **Mascot** (`pip` | `cat`, default `pip`; editable later)
+  - **Mascot** (`pip` | `miko`, default `pip`; editable later)
 - **Optional Restore / Join Partner:** Onboarding offers a subtle secondary link to restore from an existing backup or join a partner's household via **Partner View** sync (can also be configured anytime later in Settings).
 - **Demo Mode (optional):** Sandboxed preview session with seeded sample data and a "Reset / Exit demo" banner.
 
@@ -244,7 +244,7 @@ A private, local-first chronological baby photo journal:
 
 ### 4.7 Settings & Data Export
 - **Baby Profile:** Editable Baby Name; read-only Birth Date & Gender.
-- **Mascot:** `pip` or `cat`.
+- **Mascot:** `pip` or `miko`.
 - **Appearance:** Theme (`Day`, `Night`, `System`).
 - **Night Window:** Start time (default `19:00`) and End time (default `07:00`).
 - **Feed Alert:** Minutes per nursing side before gentle ping (`0`–`120`, default `10`).
