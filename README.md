@@ -53,8 +53,7 @@
 ├── test/                # Unit & widget tests (SQLite FFI, timers, WHO curves, exports, sync)
 ├── assets/              # Bundled OFL fonts (Fredoka, Nunito Sans) & 3D Pip/Miko mascots
 ├── landing/             # Static promotional landing page
-├── SPECS.md             # Full product & technical specification
-├── PLANS.md             # 5-phase implementation roadmap
+├── SPECS.md             # Full product, technical specification & implementation roadmap
 └── LICENSE              # GNU General Public License v3.0
 ```
 
@@ -82,8 +81,7 @@ flutter run
 
 ## Documentation
 
-- Product & technical spec: [SPECS.md](SPECS.md)
-- Implementation roadmap: [PLANS.md](PLANS.md)
+- Product specification & roadmap: [SPECS.md](SPECS.md)
 
 ## License
 

@@ -322,3 +322,41 @@ Features that elevate the mobile experience on Android and iOS via Flutter plugi
   - Use Flutter's native photo picker bridge (`image_picker` / `photo_manager`, backed by `PHPickerViewController` on iOS and `PickMultipleVisualMedia` on Android) without requiring broad photo library permissions, paired with EXIF parsing for capture date, orientation, and GPS coordinates.
 - **Home Screen Widgets:** Small/medium widgets (via `home_widget` + native WidgetKit on iOS and Glance/AppWidget on Android) reading from shared local storage to show the Status Strip (last feed + next side, last diaper, wake window / active sleep) with deep links to quick-log actions.
 - **Accessibility:** Full Flutter `MediaQuery` text scaling (Dynamic Type / Font Scale), `Semantics` labels for VoiceOver and TalkBack on all icon buttons and custom-painted charts, and `MediaQuery.disableAnimations` (`prefers-reduced-motion`) parity.
+
+---
+
+## 8. Implementation Roadmap (Phases 1–5)
+
+### Phase 1: Foundation, Design System & Local SQLite Core
+**Goal:** Bootable Flutter app with Nurtur's visual identity, local SQLite database, navigation shell, and zero-login onboarding.
+
+- **Project Scaffold & Architecture:** Layered Flutter architecture (`ui/`, `domain/`, `data/`), static analysis (`analysis_options.yaml`), and unit/widget test setup.
+- **Design System & Assets:** Day & Night `ThemeData` extensions matching Section 2, subtle 24px dot-grid canvas (`bg-dots`), bundled offline OFL fonts (`Fredoka`, `Nunito Sans`), and 3D mascot assets for **Pip** (`pip`) and **Miko** (`miko`).
+- **Local SQLite Database:** All tables from Section 5 (`account_id = 0`, UTC RFC3339 timestamps, `deleted_at` soft-delete columns) + migration scaffolding.
+- **Navigation & Onboarding:** `go_router` 5-tab bottom navigation shell + floating Quick Log (`+`) FAB, mandatory local-first Onboarding (`/welcome`), and optional Demo Mode.
+
+### Phase 2: 3 a.m. Core Tracking, Home Dashboard & Unified History
+**Goal:** Complete daily tracking loop reachable in 1–2 taps with honest UTC timers and forgiving undo.
+
+- **Domain Services & Validation:** Nursing state machine (`Start`, `Switch`, `Pause`, `Resume`, `Stop`, 60s `WindowTolerance`), 2-second deduplication, strict sleep non-overlap & proportional local day/night split, mutual exclusion between active sleep and active nursing, metric/imperial & `ml`/`oz` conversions, and soft delete + 8-second Undo.
+- **Home Dashboard & Quick Log (`+`):** Greeting header, last-feed pill, tall 3-card status strip (`Nursing`, `Diaper`, `Sleep`), daily Breastfeed summary card, Today's event cards with inline edit/delete, and exclusive active session Quick Log cards while nursing or sleeping.
+- **Unified History:** Collapsible day-by-day summary cards expanding into timestamped entries with inline edit/delete and cursor-based pagination (`Load earlier days`).
+
+### Phase 3: Trends, WHO Growth Curves & Mother's Period Tracking
+**Goal:** Calm, non-diagnostic visual insights for both baby and mother.
+
+- **Baby's View (`7d` / `14d` / `30d`):** Stacked daily sleep bars with dashed average line, 24-hour pattern strip, milk & feeding L/R balance bar, diaper/solids summaries, and offline sex-specific WHO Child Growth Standards (`P3`–`P97`) for Weight, Height/Length, and Head Circumference.
+- **Mother's View (`periods`):** Timezone-safe `YYYY-MM-DD` storage, non-overlap & 60-day validation, Mon–Sun monthly cycle calendar (logged, predicted, fertile, ovulation), cycle KPIs (28-day fallback), and pumping/supply overlay on period days.
+
+### Phase 4: Local-First Photo Album, Settings & Offline Data Exports
+**Goal:** Private on-device photo journal, full Settings surface, and 100% offline data portability.
+
+- **Photo Album:** Camera & multi-photo picker (up to 60 queued, 2 concurrent Dart isolates), EXIF date/orientation/GPS extraction, local resize (2560px full + 480px thumb), hashtag normalization (`#lowercase-kebab`), Google Maps/GPS location parsing, Telegram-style monthly calendar jump, full-screen swipe viewer, and 30-day local purge of soft-deleted photos.
+- **Settings & Offline Exports:** Editable baby name, mascot, theme, night window, feed alert, feeding mode, units, optional trackers, What's New, GPL-3.0 notice, and 100% offline **JSON**, **CSV**, replayable **SQL**, and uncompressed **Photos ZIP** exports partitioned strictly under 100 MB per part.
+
+### Phase 5: Optional Network Features (Backup & Partner View) & Platform Polish
+**Goal:** Strictly opt-in online capabilities and native Android/iOS ergonomics with zero network calls when disabled.
+
+- **Opt-In Cloud Backup & Restore:** Portable local JSON backup & atomic SQLite restore, plus optional upload to user-configured storage or self-hosted endpoint.
+- **Opt-In True-Time Sync (Partner View):** SQLite v2 `sync_outbox` with client-generated UUID idempotency, household pairing code (`NURTUR-XXXX-XXXX`), `updated_at` / `deleted_at` tombstones, and single-active timer conflict resolution preferring the latest `started_at`.
+- **Native Platform Enhancements & Polish:** `MethodChannel` bridge for Android ongoing Chronometer notifications / iOS Live Activities, Feed Alert scheduling, Home Screen Widget Status Strip snapshots, haptics, and accessibility parity.
