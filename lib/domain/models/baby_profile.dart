@@ -164,6 +164,7 @@ class AppSettings {
     this.volumeUnit = VolumeUnit.ml,
     this.growthUnit = GrowthUnit.metric,
     this.isDemoMode = false,
+    this.lastSeenVersion = '',
   });
 
   final BabyProfile? profile;
@@ -177,6 +178,7 @@ class AppSettings {
   final VolumeUnit volumeUnit;
   final GrowthUnit growthUnit;
   final bool isDemoMode;
+  final String lastSeenVersion;
 
   bool get isOnboarded => profile != null;
 
@@ -193,6 +195,7 @@ class AppSettings {
     VolumeUnit? volumeUnit,
     GrowthUnit? growthUnit,
     bool? isDemoMode,
+    String? lastSeenVersion,
   }) {
     return AppSettings(
       profile: clearProfile ? null : (profile ?? this.profile),
@@ -206,6 +209,7 @@ class AppSettings {
       volumeUnit: volumeUnit ?? this.volumeUnit,
       growthUnit: growthUnit ?? this.growthUnit,
       isDemoMode: isDemoMode ?? this.isDemoMode,
+      lastSeenVersion: lastSeenVersion ?? this.lastSeenVersion,
     );
   }
 }

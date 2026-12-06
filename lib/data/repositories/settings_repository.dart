@@ -19,6 +19,7 @@ abstract final class SettingKeys {
   static const String volumeUnit = 'volume_unit';
   static const String growthUnit = 'growth_unit';
   static const String demoMode = 'demo_mode';
+  static const String lastSeenVersion = 'last_seen_version';
 }
 
 /// Repository for local-first settings and onboarding profile state.
@@ -73,6 +74,7 @@ class SettingsRepository {
       volumeUnit: VolumeUnit.fromStorage(map[SettingKeys.volumeUnit]),
       growthUnit: GrowthUnit.fromStorage(map[SettingKeys.growthUnit]),
       isDemoMode: map[SettingKeys.demoMode] == '1',
+      lastSeenVersion: map[SettingKeys.lastSeenVersion] ?? '',
     );
   }
 
@@ -145,6 +147,9 @@ class SettingsRepository {
 
   Future<void> setGrowthUnit(GrowthUnit unit) =>
       _put(SettingKeys.growthUnit, unit.storageValue);
+
+  Future<void> setLastSeenVersion(String version) =>
+      _put(SettingKeys.lastSeenVersion, version);
 
   Future<void> _put(String key, String value) async {
     final db = await _databaseService.database;

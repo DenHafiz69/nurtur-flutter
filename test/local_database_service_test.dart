@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nurtur/data/repositories/settings_repository.dart';
 import 'package:nurtur/data/services/local_database_service.dart';
+import 'package:nurtur/domain/data/app_changelog.dart';
 import 'package:nurtur/domain/models/baby_profile.dart';
 import 'package:nurtur/ui/features/app_state/app_view_model.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -116,5 +117,21 @@ void main() {
     await vm.setTheme(AppThemePreference.system);
     await vm.toggleDayNight(isCurrentlyDark: false);
     expect(vm.settings.theme, AppThemePreference.night);
+  });
+
+  test('tracks app version v0.1.0 and unread changelog state in SQLite',
+      () async {
+    expect(AppChangelog.currentVersion, '0.1.0');
+    expect(AppChangelog.releases.first.version, AppChangelog.currentVersion);
+
+    final vm = AppViewModel(settingsRepository: settingsRepo);
+    await vm.initialize();
+    expect(vm.hasUnreadChangelog, isTrue);
+
+    await vm.markChangelogSeen();
+    expect(vm.hasUnreadChangelog, isFalse);
+
+    final reloaded = await settingsRepo.loadSettings();
+    expect(reloaded.lastSeenVersion, '0.1.0');
   });
 }
