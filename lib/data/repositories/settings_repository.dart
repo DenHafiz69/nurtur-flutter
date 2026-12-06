@@ -121,6 +121,16 @@ class SettingsRepository {
   Future<void> setBabyName(String name) =>
       _put(SettingKeys.babyName, name.trim());
 
+  Future<void> setNightWindow(String start, String end) => _putMany({
+        SettingKeys.nightStart: start,
+        SettingKeys.nightEnd: end,
+      });
+
+  Future<void> setFeedAlertMinutes(int minutes) => _put(
+        SettingKeys.feedAlertMinutes,
+        minutes.clamp(0, 120).toString(),
+      );
+
   Future<void> setFeedingMode(FeedingMode mode) =>
       _put(SettingKeys.feedingMode, mode.storageValue);
 

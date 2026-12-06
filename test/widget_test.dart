@@ -1,12 +1,18 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nurtur/app.dart';
+import 'package:nurtur/data/repositories/album_repository.dart';
 import 'package:nurtur/data/repositories/period_repository.dart';
 import 'package:nurtur/data/repositories/settings_repository.dart';
 import 'package:nurtur/data/repositories/tracking_repository.dart';
+import 'package:nurtur/data/services/export_service.dart';
 import 'package:nurtur/data/services/local_database_service.dart';
+import 'package:nurtur/data/services/photo_pipeline_service.dart';
 import 'package:nurtur/domain/models/baby_profile.dart';
 import 'package:nurtur/domain/models/tracking_events.dart';
+import 'package:nurtur/ui/features/album/view_models/album_view_model.dart';
 import 'package:nurtur/ui/features/app_state/app_view_model.dart';
 import 'package:nurtur/ui/features/tracking/view_models/tracking_view_model.dart';
 import 'package:nurtur/ui/features/trends/view_models/trends_view_model.dart';
@@ -22,15 +28,29 @@ void main() {
       late AppViewModel appViewModel;
       late TrackingViewModel trackingViewModel;
       late TrendsViewModel trendsViewModel;
+      late AlbumViewModel albumViewModel;
+      late ExportService exportService;
+      late Directory tempDir;
 
       await tester.runAsync(() async {
+        tempDir = await Directory.systemTemp.createTemp('nurtur_widget_');
         dbService = LocalDatabaseService(
           factory: databaseFactoryFfi,
           customPath: inMemoryDatabasePath,
         );
+        final pipeline = PhotoPipelineService(customPhotoDir: tempDir.path);
+        exportService = ExportService(
+          databaseService: dbService,
+          photoPipelineService: pipeline,
+          customExportDir: tempDir.path,
+        );
         final settingsRepo = SettingsRepository(databaseService: dbService);
         final trackingRepo = TrackingRepository(databaseService: dbService);
         final periodRepo = PeriodRepository(databaseService: dbService);
+        final albumRepo = AlbumRepository(
+          databaseService: dbService,
+          pipelineService: pipeline,
+        );
         appViewModel = AppViewModel(settingsRepository: settingsRepo);
         await appViewModel.initialize();
         trackingViewModel = TrackingViewModel(
@@ -42,13 +62,22 @@ void main() {
           periodRepository: periodRepo,
           appViewModel: appViewModel,
         );
+        albumViewModel = AlbumViewModel(
+          albumRepository: albumRepo,
+          pipelineService: pipeline,
+        );
         await trackingViewModel.refreshAll();
         await trendsViewModel.refresh();
+        await albumViewModel.refresh();
       });
       addTearDown(() async {
         trackingViewModel.dispose();
         trendsViewModel.dispose();
-        await tester.runAsync(dbService.close);
+        albumViewModel.dispose();
+        await tester.runAsync(() async {
+          await dbService.close();
+          if (tempDir.existsSync()) await tempDir.delete(recursive: true);
+        });
       });
 
       await tester.pumpWidget(
@@ -56,6 +85,8 @@ void main() {
           appViewModel: appViewModel,
           trackingViewModel: trackingViewModel,
           trendsViewModel: trendsViewModel,
+          albumViewModel: albumViewModel,
+          exportService: exportService,
         ),
       );
       await tester.pumpAndSettle();

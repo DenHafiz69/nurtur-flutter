@@ -1,5 +1,7 @@
 import 'package:go_router/go_router.dart';
 
+import '../../../data/services/export_service.dart';
+import '../../features/album/view_models/album_view_model.dart';
 import '../../features/album/views/album_screen.dart';
 import '../../features/app_state/app_view_model.dart';
 import '../../features/history/views/history_screen.dart';
@@ -15,6 +17,8 @@ GoRouter createAppRouter(
   AppViewModel appViewModel,
   TrackingViewModel trackingViewModel,
   TrendsViewModel trendsViewModel,
+  AlbumViewModel albumViewModel,
+  ExportService exportService,
 ) {
   return GoRouter(
     initialLocation: '/home',
@@ -60,6 +64,7 @@ GoRouter createAppRouter(
                 path: '/album',
                 builder: (context, state) => AlbumScreen(
                   appViewModel: appViewModel,
+                  albumViewModel: albumViewModel,
                 ),
               ),
             ],
@@ -92,6 +97,7 @@ GoRouter createAppRouter(
                 path: '/settings',
                 builder: (context, state) => SettingsScreen(
                   appViewModel: appViewModel,
+                  exportService: exportService,
                 ),
               ),
             ],

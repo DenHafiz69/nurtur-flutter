@@ -61,6 +61,29 @@ class AppViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> setBabyName(String name) async {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty || trimmed.length > 40) return;
+    await _settingsRepository.setBabyName(trimmed);
+    _settings = _settings.copyWith(
+      profile: _settings.profile?.copyWith(name: trimmed),
+    );
+    notifyListeners();
+  }
+
+  Future<void> setNightWindow(String start, String end) async {
+    await _settingsRepository.setNightWindow(start, end);
+    _settings = _settings.copyWith(nightStart: start, nightEnd: end);
+    notifyListeners();
+  }
+
+  Future<void> setFeedAlertMinutes(int minutes) async {
+    final clamped = minutes.clamp(0, 120);
+    await _settingsRepository.setFeedAlertMinutes(clamped);
+    _settings = _settings.copyWith(feedAlertMinutes: clamped);
+    notifyListeners();
+  }
+
   Future<void> setFeedingMode(FeedingMode mode) async {
     await _settingsRepository.setFeedingMode(mode);
     _settings = _settings.copyWith(feedingMode: mode);

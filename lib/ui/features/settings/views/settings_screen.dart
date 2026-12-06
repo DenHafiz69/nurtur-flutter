@@ -1,14 +1,134 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
 
+import '../../../../data/services/export_service.dart';
 import '../../../../domain/models/baby_profile.dart';
 import '../../../core/theme/nurtur_colors.dart';
 import '../../../core/widgets/mascot_avatar.dart';
 import '../../app_state/app_view_model.dart';
 
-class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({required this.appViewModel, super.key});
+class SettingsScreen extends StatefulWidget {
+  const SettingsScreen({
+    required this.appViewModel,
+    required this.exportService,
+    super.key,
+  });
 
   final AppViewModel appViewModel;
+  final ExportService exportService;
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  bool _isExporting = false;
+
+  Future<void> _editBabyName(String currentName) async {
+    final controller = TextEditingController(text: currentName);
+    final updated = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Baby name'),
+        content: TextField(
+          controller: controller,
+          maxLength: 40,
+          autofocus: true,
+          textCapitalization: TextCapitalization.words,
+          decoration: const InputDecoration(counterText: ''),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(controller.text.trim()),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (updated != null && updated.isNotEmpty) {
+      await widget.appViewModel.setBabyName(updated);
+    }
+  }
+
+  Future<void> _pickNightTime({required bool isStart}) async {
+    final currentStr = isStart
+        ? widget.appViewModel.settings.nightStart
+        : widget.appViewModel.settings.nightEnd;
+    final parts = currentStr.split(':');
+    final initial = TimeOfDay(
+      hour: int.tryParse(parts.first) ?? (isStart ? 19 : 7),
+      minute: parts.length > 1 ? (int.tryParse(parts[1]) ?? 0) : 0,
+    );
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: initial,
+    );
+    if (picked == null) return;
+    final formatted =
+        '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
+    final settings = widget.appViewModel.settings;
+    await widget.appViewModel.setNightWindow(
+      isStart ? formatted : settings.nightStart,
+      isStart ? settings.nightEnd : formatted,
+    );
+  }
+
+  Future<void> _runExport(String format) async {
+    setState(() => _isExporting = true);
+    try {
+      final files = <XFile>[];
+      switch (format) {
+        case 'JSON':
+          files.add(XFile((await widget.exportService.exportJson()).path));
+        case 'CSV':
+          files.add(XFile((await widget.exportService.exportCsv()).path));
+        case 'SQL':
+          files.add(XFile((await widget.exportService.exportSql()).path));
+        case 'ZIP':
+          final zips = await widget.exportService.exportPhotosZip();
+          files.addAll(zips.map((f) => XFile(f.path)));
+      }
+      if (!mounted) return;
+      if (files.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('No album photos to export yet.')),
+        );
+        return;
+      }
+      await SharePlus.instance.share(
+        ShareParams(files: files, subject: 'Nurtur $format export'),
+      );
+    } finally {
+      if (mounted) setState(() => _isExporting = false);
+    }
+  }
+
+  void _showWhatsNew() {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('What\'s New'),
+        content: const Text(
+          'Nurtur v1.0 (Local-First Flutter)\n\n'
+          '• 3 a.m. nursing timer, diapers, sleep, bottles, pumps, solids & growth\n'
+          '• Offline WHO Child Growth Standards curves & Mother\'s View cycle calendar\n'
+          '• Private on-device photo album with EXIF dates, GPS & hashtags\n'
+          '• 100% offline JSON, CSV, SQL & partitioned Photos ZIP exports',
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Got it'),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -16,9 +136,9 @@ class SettingsScreen extends StatelessWidget {
     final colors = context.nurturColors;
 
     return ListenableBuilder(
-      listenable: appViewModel,
+      listenable: widget.appViewModel,
       builder: (context, _) {
-        final settings = appViewModel.settings;
+        final settings = widget.appViewModel.settings;
         final profile = settings.profile;
 
         return SafeArea(
@@ -27,6 +147,8 @@ class SettingsScreen extends StatelessWidget {
             children: [
               Text('Settings', style: textTheme.headlineMedium),
               const SizedBox(height: 16),
+
+              // Baby Profile
               if (profile != null)
                 Card(
                   child: Padding(
@@ -52,11 +174,18 @@ class SettingsScreen extends StatelessWidget {
                             ],
                           ),
                         ),
+                        IconButton(
+                          tooltip: 'Edit baby name',
+                          onPressed: () => _editBabyName(profile.name),
+                          icon: const Icon(Icons.edit_rounded),
+                        ),
                       ],
                     ),
                   ),
                 ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
+
+              // Appearance & Mascot
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
@@ -82,9 +211,9 @@ class SettingsScreen extends StatelessWidget {
                         ],
                         selected: {settings.theme},
                         onSelectionChanged: (s) =>
-                            appViewModel.setTheme(s.first),
+                            widget.appViewModel.setTheme(s.first),
                       ),
-                      const SizedBox(height: 18),
+                      const SizedBox(height: 16),
                       Text('Companion mascot', style: textTheme.titleMedium),
                       const SizedBox(height: 10),
                       SegmentedButton<MascotKind>(
@@ -100,13 +229,76 @@ class SettingsScreen extends StatelessWidget {
                         ],
                         selected: {profile?.mascot ?? MascotKind.pip},
                         onSelectionChanged: (s) =>
-                            appViewModel.setMascot(s.first),
+                            widget.appViewModel.setMascot(s.first),
                       ),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
+
+              // Night Window & Feed Alert
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Night window & alerts', style: textTheme.titleMedium),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: () => _pickNightTime(isStart: true),
+                              child: Text('Night ${settings.nightStart}'),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: () => _pickNightTime(isStart: false),
+                              child: Text('Morning ${settings.nightEnd}'),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              settings.feedAlertMinutes == 0
+                                  ? 'Feed side alert: Off'
+                                  : 'Feed side alert: ${settings.feedAlertMinutes} min',
+                              style: textTheme.bodyMedium,
+                            ),
+                          ),
+                          IconButton(
+                            onPressed: settings.feedAlertMinutes > 0
+                                ? () => widget.appViewModel.setFeedAlertMinutes(
+                                      settings.feedAlertMinutes - 5,
+                                    )
+                                : null,
+                            icon: const Icon(Icons.remove_circle_outline_rounded),
+                          ),
+                          IconButton(
+                            onPressed: settings.feedAlertMinutes < 120
+                                ? () => widget.appViewModel.setFeedAlertMinutes(
+                                      settings.feedAlertMinutes + 5,
+                                    )
+                                : null,
+                            icon: const Icon(Icons.add_circle_outline_rounded),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+
+              // Feeding Mode, Units & Trackers
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
@@ -132,34 +324,119 @@ class SettingsScreen extends StatelessWidget {
                         ],
                         selected: {settings.feedingMode},
                         onSelectionChanged: (s) =>
-                            appViewModel.setFeedingMode(s.first),
+                            widget.appViewModel.setFeedingMode(s.first),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 14),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: SegmentedButton<VolumeUnit>(
+                              showSelectedIcon: false,
+                              segments: const [
+                                ButtonSegment(
+                                  value: VolumeUnit.ml,
+                                  label: Text('mL'),
+                                ),
+                                ButtonSegment(
+                                  value: VolumeUnit.oz,
+                                  label: Text('oz'),
+                                ),
+                              ],
+                              selected: {settings.volumeUnit},
+                              onSelectionChanged: (s) =>
+                                  widget.appViewModel.setVolumeUnit(s.first),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: SegmentedButton<GrowthUnit>(
+                              showSelectedIcon: false,
+                              segments: const [
+                                ButtonSegment(
+                                  value: GrowthUnit.metric,
+                                  label: Text('kg/cm'),
+                                ),
+                                ButtonSegment(
+                                  value: GrowthUnit.imperial,
+                                  label: Text('lb/in'),
+                                ),
+                              ],
+                              selected: {settings.growthUnit},
+                              onSelectionChanged: (s) =>
+                                  widget.appViewModel.setGrowthUnit(s.first),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
                         title: const Text('Solid foods'),
                         value: settings.trackSolids,
-                        onChanged: appViewModel.setTrackSolids,
+                        onChanged: widget.appViewModel.setTrackSolids,
                       ),
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
                         title: const Text('Mother\'s period tracking'),
                         value: settings.trackPeriods,
-                        onChanged: appViewModel.setTrackPeriods,
+                        onChanged: widget.appViewModel.setTrackPeriods,
                       ),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
+
+              // 100% Offline Exports
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Open Source', style: textTheme.titleMedium),
+                      Text('Offline Exports', style: textTheme.titleMedium),
                       const SizedBox(height: 6),
+                      Text(
+                        'Export all data locally from SQLite with zero internet required.',
+                        style: textTheme.bodySmall,
+                      ),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final fmt in const ['JSON', 'CSV', 'SQL', 'ZIP'])
+                            OutlinedButton(
+                              onPressed:
+                                  _isExporting ? null : () => _runExport(fmt),
+                              child: Text(fmt == 'ZIP' ? 'Photos ZIP' : fmt),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+
+              // About & Open Source
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Text('Open Source', style: textTheme.titleMedium),
+                          const Spacer(),
+                          TextButton(
+                            onPressed: _showWhatsNew,
+                            child: const Text('What\'s New'),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
                       Text(
                         'Nurtur is local-first, offline by default, and free open-source software licensed under GNU GPL v3.0.',
                         style: textTheme.bodyMedium?.copyWith(
