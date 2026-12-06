@@ -196,24 +196,32 @@ a {
   background: radial-gradient(ellipse 80% 55% at 50% 0%, color-mix(in srgb, var(--peach) 42%, transparent), transparent 72%);
 }
 
-.hero-copy {
-  max-width: 780px;
+.hero-inner {
+  max-width: 1080px;
   margin: 0 auto;
-  text-align: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 56px;
+  align-items: center;
+}
+
+.hero-copy {
+  margin: 0;
+  text-align: left;
 }
 
 .hero h1 {
   font-family: var(--font-display);
-  font-size: clamp(2.85rem, 7vw, 5.25rem);
+  font-size: clamp(2.75rem, 4.8vw, 4.35rem);
   font-weight: 600;
-  line-height: 0.98;
+  line-height: 1.02;
   letter-spacing: -0.03em;
   color: var(--ink);
 }
 
 .hero-sub {
-  max-width: 52ch;
-  margin: 22px auto 0;
+  max-width: 46ch;
+  margin: 22px 0 0;
   font-size: var(--text-body);
   color: var(--ink-muted);
 }
@@ -222,7 +230,7 @@ a {
   margin-top: 32px;
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 14px;
 }
 
@@ -273,8 +281,9 @@ a {
 
 /* Interactive preview stage (mirrors actual Nurtur mobile UI) */
 .stage-wrap {
-  max-width: 500px;
-  margin: 48px auto 0;
+  width: 100%;
+  max-width: 470px;
+  margin: 0 0 0 auto;
 }
 
 .device-stage {
@@ -1130,6 +1139,32 @@ a {
 }
 
 /* Responsive */
+@media (max-width: 960px) {
+  .hero-inner {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .hero-copy {
+    max-width: 680px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .hero-sub {
+    margin: 20px auto 0;
+  }
+
+  .store-actions {
+    justify-content: center;
+  }
+
+  .stage-wrap {
+    max-width: 500px;
+    margin: 0 auto;
+  }
+}
+
 @media (max-width: 780px) {
   .site-nav {
     display: none;
