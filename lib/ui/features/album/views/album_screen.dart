@@ -115,46 +115,35 @@ class _AlbumScreenState extends State<AlbumScreen> {
             : grouped.entries.toList();
 
         return SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Stack(
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 16, 10),
-                child: Row(
-                  children: [
-                    Text('Album', style: textTheme.headlineMedium),
-                    const Spacer(),
-                    IconButton(
-                      tooltip: 'Calendar jump',
-                      onPressed: () async {
-                        final chosen = await showAlbumCalendarDialog(
-                          context: context,
-                          dayCoverPhotos: dayCovers,
-                          fileResolver: widget.albumViewModel.fileForKey,
-                        );
-                        if (chosen != null) {
-                          setState(() => _highlightedDayKey = chosen);
-                        }
-                      },
-                      icon: const Icon(Icons.calendar_month_rounded),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 16, 16, 10),
+                    child: Row(
+                      children: [
+                        Text('Album', style: textTheme.headlineMedium),
+                        const Spacer(),
+                        IconButton(
+                          key: const Key('album_calendar_button'),
+                          tooltip: 'Calendar jump',
+                          onPressed: () async {
+                            final chosen = await showAlbumCalendarDialog(
+                              context: context,
+                              dayCoverPhotos: dayCovers,
+                              fileResolver: widget.albumViewModel.fileForKey,
+                            );
+                            if (chosen != null) {
+                              setState(() => _highlightedDayKey = chosen);
+                            }
+                          },
+                          icon: const Icon(Icons.calendar_month_rounded),
+                        ),
+                      ],
                     ),
-                    IconButton(
-                      tooltip: 'Take photo',
-                      onPressed: widget.albumViewModel.isBusy
-                          ? null
-                          : () => _importPhotos(fromCamera: true),
-                      icon: const Icon(Icons.photo_camera_rounded),
-                    ),
-                    IconButton(
-                      tooltip: 'Pick photos',
-                      onPressed: widget.albumViewModel.isBusy
-                          ? null
-                          : () => _importPhotos(fromCamera: false),
-                      icon: const Icon(Icons.add_photo_alternate_rounded),
-                    ),
-                  ],
-                ),
-              ),
+                  ),
               SizedBox(
                 height: 44,
                 child: ListView(
@@ -234,7 +223,7 @@ class _AlbumScreenState extends State<AlbumScreen> {
                         ),
                       )
                     : ListView(
-                        padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+                        padding: const EdgeInsets.fromLTRB(20, 4, 20, 148),
                         children: [
                           for (final entry in visibleEntries) ...[
                             Padding(
@@ -352,6 +341,47 @@ class _AlbumScreenState extends State<AlbumScreen> {
                           ],
                         ],
                       ),
+              ),
+            ],
+          ),
+              Positioned(
+                right: 16,
+                bottom: 16,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    FloatingActionButton(
+                      key: const Key('album_camera_fab'),
+                      heroTag: 'album_camera_fab',
+                      onPressed: widget.albumViewModel.isBusy
+                          ? null
+                          : () => _importPhotos(fromCamera: true),
+                      tooltip: 'Take photo',
+                      backgroundColor: colors.coral,
+                      foregroundColor: colors.onCoral,
+                      elevation: 3,
+                      shape: const CircleBorder(),
+                      child: const Icon(Icons.photo_camera_rounded, size: 26),
+                    ),
+                    const SizedBox(height: 12),
+                    FloatingActionButton(
+                      key: const Key('album_gallery_fab'),
+                      heroTag: 'album_gallery_fab',
+                      onPressed: widget.albumViewModel.isBusy
+                          ? null
+                          : () => _importPhotos(fromCamera: false),
+                      tooltip: 'Pick photos',
+                      backgroundColor: colors.coral,
+                      foregroundColor: colors.onCoral,
+                      elevation: 3,
+                      shape: const CircleBorder(),
+                      child: const Icon(
+                        Icons.add_photo_alternate_rounded,
+                        size: 26,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
