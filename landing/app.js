@@ -210,7 +210,7 @@
       if (bfRight) bfRight.textContent = `${demoRightMin}m`;
       if (bfTotal) bfTotal.textContent = `${demoLeftMin + demoRightMin}m`;
       pulseElement(statFeed.closest('.status-tile'));
-      showToast('Feed logged locally in SQLite.');
+      showToast('Feed saved on your phone.');
     });
   }
 
